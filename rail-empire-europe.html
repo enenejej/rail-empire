@@ -434,9 +434,9 @@ function moveT(o,dt,L){const{t,r,co,ci,m}=o;if(t.st!='run'){t.tm-=dt;t.v=0;t.sg=
  const why=t.cond<45&&Math.random()<(45-t.cond)/45*.0012*km?'Technical failure':Math.random()<km*.00022*(G.wx>2?2:1)?EV[Math.random()*EV.length|0]:null;
  if(why){t.st='brk';t.why=why;t.tm=why=='Technical failure'?15+Math.random()*40:3+Math.random()*12;co.rep=Math.max(0,co.rep-(why=='Technical failure'?1:.15));lg(co,`${m.n}: ${why} near ${G.cities[r.path[i]].wp?G.cities[r.path[i-1]].n:G.cities[r.path[i]].n}`);if(ci==G.a)toast(`${m.n} (${r.nm}): ${why}`)}
  if(mv>=ad){t.pos=tg;arrive(co,t,r,t.si+t.dir)}else t.pos+=Math.sign(d)*mv}
-function moveN(o,dt,L){const n=o.t,i=seg(n,n.pos),e=eg(n.path[i-1],n.path[i]),ic=e&&e.inc&&e.inc.t>G.t;n.pos+=Math.min(n.v,n.lm[i-1]||200)*WF[G.wx]*sfOf(sig(o,L))*(ic?.2:1)*dt/60}
+function moveN(o,dt,L){const n=o.t,i=seg(n,n.pos),e=eg(n.path[i-1],n.path[i]),ic=e&&e.inc&&e.inc.t>G.t;const sf=sfOf(sig(o,L)),v=Math.min(n.v,n.lm[i-1]||200)*WF[G.wx]*sf*(ic?.2:1);n.cv=v;n.sg=sf==0?'Held at signal':ic?'Slowed by incident':'Running';n.pos+=v*dt/60}
 function spawnNpc(){const cs=G.cities.map((c,i)=>c.wp?-1:i).filter(i=>i>=0);if(cs.length<2)return;const a=cs[Math.random()*cs.length|0],b=cs[Math.random()*cs.length|0];if(a==b)return;const p=pf(a,b,false);if(!p)return;
- const cum=[0],lm=[];for(let i=1;i<p.length;i++){const e=eg(p[i-1],p[i]);cum.push(cum[i-1]+e.km);lm.push(e.lim||200)}const fr=Math.random()<.6;G.npc.push({id:uid++,path:p,cum,lm,pos:0,dir:1,v:fr?85:140,k:fr?'Freight train (NPC)':'State regional service (NPC)'})}
+ const cum=[0],lm=[];for(let i=1;i<p.length;i++){const e=eg(p[i-1],p[i]);cum.push(cum[i-1]+e.km);lm.push(e.lim||200)}const fr=Math.random()<.6,locos=G.fl.filter(m=>/\+/.test(m.n)),pm=G.fl[Math.random()*G.fl.length|0],lc=locos.length?locos[Math.random()*locos.length|0]:null;G.npc.push({id:uid++,path:p,cum,lm,pos:0,dir:1,v:fr?85:Math.min(140,pm.v*.85),k:fr?'Freight train (NPC)':'State regional service (NPC)',mn:fr?(lc?lc.n.split(' +')[0]+' hauling freight':'Freight locomotive with wagons'):pm.n,op:fr?'Freight operator':'State railway'})}
 function incident(){const e=G.edges[Math.random()*G.edges.length|0];if(!e||(e.inc&&e.inc.t>G.t))return;const ty=['Signalling failure','Fallen tree on the line','Trespasser on the line','Points failure'];if(e.el)ty.push('Overhead line fault');
  const n=ty[Math.random()*ty.length|0],A=G.cities[e.a],B=G.cities[e.b];e.inc={n,t:G.t+15+Math.random()*40};lg(C(),`Incident: ${n} near ${A.wp?B.n:A.n}`)}
 function step(dt){G.t+=dt;G.npc=G.npc||[];const h=(G.t/60+5)%24,pk=(h>=7&&h<9)||(h>=16&&h<19)?1.8:h<5.5?.2:1;
@@ -471,7 +471,7 @@ function render(){render0();const T=[['pan','◎ Select'],['city','● City'],['
 function click(x,y){const co=C();let ht=null,hn=null;G.co.forEach(c=>c.tr.forEach(t=>{const r=c.ro.find(q=>q.id==t.r);if(!r||G.ht)return;const[px,py]=xy(r,t.pos);if(Math.hypot(px-x,py-y)<(coarse?24:16)/cam.z)ht=t}));
  (G.ht?[]:(G.npc||[])).forEach(n=>{const[px,py]=xy(n,n.pos);if(Math.hypot(px-x,py-y)<(coarse?24:16)/cam.z)hn=n});
  if(ht&&(tool=='pan'||tool=='route')){sel=ht;selC=selE=null;ciKey='';tinfo();return}
- if(hn&&tool=='pan'){toast(`${hn.k} heading to ${G.cities[hn.path[hn.path.length-1]].n}`);return}
+ if(hn&&tool=='pan'){toast(`${hn.mn||hn.k} heading to ${G.cities[hn.path[hn.path.length-1]].n}`);return}
  const c=hit2(x,y,tool=='route'||tool=='city');
  if(tool=='pan'){sel=selC=selE=null;ciKey='';if(c>=0)selC=c;else{const h=hitE(x,y);if(h)selE=h.e}tinfo();return}
  if(tool=='city'&&c<0){if(GEO.out.length?!inGeo(x,y):(x<0||y<0||x>G.W||y>G.H))return toast('Outside '+G.c);const n=prompt('City name');if(!n)return;const pop=+prompt('Population (thousands)',200)||100;co.cx=(co.cx||0)+5e6;G.cities.push({n,x,y,pop,w:0})}
@@ -649,7 +649,7 @@ function addT(rid){const co=C(),r=co.ro.find(x=>x.id==rid),el=$('#at'+rid),v=(el
  place(co,t,r,Math.floor(Math.random()*(r.sp.length-1)));PK[rid]='';render();toast(M(t).n+' added to '+r.nm)}
 svRefresh();
 // ---- version (v1.00 = first release; every update adds 0.01) ----
-const VERSION='1.17';setInterval(()=>document.body.classList.toggle('ing',!!inGame()),400);
+const VERSION='1.19';setInterval(()=>document.body.classList.toggle('ing',!!inGame()),400);
 // ======== v11: verified train photos, menu trains ========
 const BADT=/logo|station|interior|map\b|diagram|plan\b|\bcab\b|depot|signal|tunnel|bridge|building|bahnhof|\bgare\b|stazione|museum|ticket|\bseats?\b|\bsign\b|timetable|drawing|vector|coat of arms|flag|headquarters|office|platform|poster|stamp|\bmodel\b|toy|lego|cartoon|icon|symbol|badge|emblem|plaque|panel|diesel engine|bogie|pantograph|wheel/i;
 const STOPW=new Set(['class','series','emu','dmu','railcar','coaches','coach','the','and','ic','intercity','express','regio','electric','diesel','unit','train','set','double-deck','legacy','railbus']);
@@ -699,8 +699,8 @@ function doUpdate(){if(vnum(LATEST)<=vnum(VERSION))return vnote(`You can't updat
 {const tt=document.createElement('div');tt.id='tt';document.body.appendChild(tt);
  cv.addEventListener('pointermove',e=>{if(!G||G.ht||e.pointerType=='touch'||ptrs.size){tt.style.display='none';return}const x=(e.clientX-cam.x)/cam.z,y=(e.clientY-cam.y)/cam.z;let f=null;
   G.co.forEach(co=>co.tr.forEach(t=>{const r=co.ro.find(q=>q.id==t.r);if(!r)return;const[px,py]=xy(r,t.pos);if(Math.hypot(px-x,py-y)<14/cam.z)f={t,r,co}}));
-  if(!f){tt.style.display='none';return}const{t,r,co}=f,m=M(t),nx=G.cities[r.path[r.sp[Math.max(0,Math.min(r.sp.length-1,t.si+t.dir))]]];
-  tt.innerHTML=`<b>${m.n}</b><br>${co.n} · ${r.nm}<br>${TY[r.ty][0]} · ${Math.round(t.v||0)} km/h<br>Next: ${nx.n} · Load ${t.px}/${m.s}${t.dl>4?`<br><span style="color:#ffb4aa">Delay ${Math.round(t.dl)} min</span>`:''}${t.st=='brk'?'<br><span style="color:#ffb4aa">'+(t.why||'Stopped')+'</span>':''}`;
+  if(!f){const n=npcAt(x,y);if(!n){tt.style.display='none';return}tt.innerHTML=npcTip(n);tt.style.display='block';tt.style.left=Math.min(innerWidth-190,e.clientX+14)+'px';tt.style.top=Math.min(innerHeight-110,e.clientY+14)+'px';return}const{t,r,co}=f,m=M(t),nx=G.cities[r.path[r.sp[Math.max(0,Math.min(r.sp.length-1,t.si+t.dir))]]];
+  tt.innerHTML=`<b>${m.n}</b><br>${co.n} · ${r.nm}<br>${TY[r.ty][0]} · ${Math.round(t.v||0)} km/h · ${t.sg||'Green'}<br>${G.cities[r.path[0]].n} → ${G.cities[r.path[r.path.length-1]].n}<br>Next: ${nx.n} · Load ${t.px}/${m.s}${t.dl>4?`<br><span style="color:#ffb4aa">Delay ${Math.round(t.dl)} min</span>`:''}${t.st=='brk'?'<br><span style="color:#ffb4aa">'+(t.why||'Stopped')+'</span>':''}`;
   tt.style.display='block';tt.style.left=Math.min(innerWidth-190,e.clientX+14)+'px';tt.style.top=Math.min(innerHeight-110,e.clientY+14)+'px'});
  cv.addEventListener('pointerleave',()=>tt.style.display='none')}
 // --- station services ---
@@ -726,7 +726,7 @@ function mkRoute(){const co=C(),t=co.tr.find(x=>x.id==+$('#rtn').value),st=rt.st
 function click(x,y){const co=C();let ht=null,hn=null;G.co.forEach(c=>c.tr.forEach(t=>{const r=c.ro.find(q=>q.id==t.r);if(!r||G.ht)return;const[px,py]=xy(r,t.pos);if(Math.hypot(px-x,py-y)<(coarse?24:16)/cam.z)ht=t}));
  (G.ht?[]:(G.npc||[])).forEach(n=>{const[px,py]=xy(n,n.pos);if(Math.hypot(px-x,py-y)<(coarse?24:16)/cam.z)hn=n});
  if(ht&&(tool=='pan'||tool=='route')){sel=ht;selC=selE=null;ciKey='';sfx('horn');tinfo();return}
- if(hn&&tool=='pan'){toast(`${hn.k} heading to ${G.cities[hn.path[hn.path.length-1]].n}`);return}
+ if(hn&&tool=='pan'){toast(`${hn.mn||hn.k} heading to ${G.cities[hn.path[hn.path.length-1]].n}`);return}
  const c=hit2(x,y,tool=='route'||tool=='city');
  if(tool=='pan'){sel=selC=selE=null;ciKey='';if(c>=0)selC=c;else{const h=hitE(x,y);if(h)selE=h.e}tinfo();return}
  if(tool=='city'){if(c>=0)return toast('There is already a station here');if(GEO.out.length?!inGeo(x,y):(x<0||y<0||x>G.W||y>G.H))return toast('Outside '+G.c);const h=hitE(x,y);
@@ -748,4 +748,10 @@ function delE(){const e=selE,ok=r=>r.path.some((c,i)=>i&&((c==e.a&&r.path[i-1]==
 function setUrl(){const u=prompt('Paste the link (URL) of the latest game file. It must be the direct link to the .html file, for example a GitHub "raw" link. Leave empty to turn update checking off.',UPDATE_URL);if(u===null)return;UPDATE_URL=u.trim();try{localStorage.setItem('re_url',UPDATE_URL)}catch(e){}NEWHTML=null;LATEST=VERSION;verChk();vnote(UPDATE_URL?'Update link saved. Checking for updates...':'Update link removed.')}
 // Version policy: small fix +0.01, small feature or several fixes +0.02 to +0.03, big feature +0.05 to +0.10.
 verChk();
+// ======== v1.19: NPC hover info, locked update-link setting ========
+function npcAt(x,y){let f=null;(G.npc||[]).forEach(n=>{const[px,py]=xy(n,n.pos);if(Math.hypot(px-x,py-y)<14/cam.z)f=n});return f}
+function npcTip(n){const from=G.cities[n.path[0]].n,to=G.cities[n.path[n.path.length-1]].n;let nx=to;for(let i=1;i<n.path.length;i++){if(n.cum[i]>n.pos&&!G.cities[n.path[i]].wp){nx=G.cities[n.path[i]].n;break}}
+ return `<b>${n.mn||n.k}</b><br>${n.op||'State operator'} (NPC) · ${n.k.replace(' (NPC)','')}<br>${from} → ${to}<br>${Math.round(n.cv||0)} km/h · ${n.sg||'Running'}<br>Next: ${nx}`}
+function setUrl(){const c=prompt('Enter the access code to change the update link:');if(c===null)return;if(String(c).trim()!=='45118845'){sfx('err');return vnote('Wrong code.')}
+ const u=prompt('Paste the link (URL) of the latest game file. It must be the direct link to the .html file, for example a GitHub "raw" link. Leave empty to turn update checking off.',UPDATE_URL);if(u===null)return;UPDATE_URL=u.trim();try{localStorage.setItem('re_url',UPDATE_URL)}catch(e){}NEWHTML=null;LATEST=VERSION;verChk();vnote(UPDATE_URL?'Update link saved. Checking for updates...':'Update link removed.')}
 </script></body></html>
