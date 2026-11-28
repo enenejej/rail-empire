@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0c2238">
+<title>Rail Empire Europe</title>
+<style>
+:root{--bg:#e9edf1;--ln:#d5dce3;--tx:#1b2631;--mu:#68788a;--ac:#0f3d6e;--ok:#1b7f50;--bad:#b83a2e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+.scr{position:fixed;inset:0;display:none;overflow:auto;padding:48px 20px;background:var(--bg)}.scr.on{display:block}.scr>*{max-width:780px;margin-inline:auto}
+h1{font-size:40px;margin:14vh auto 6px;letter-spacing:-1px;font-weight:700}h2{margin:0 auto 14px;font-size:22px}h4{margin:14px 0 6px;font-size:12px;color:var(--mu);font-weight:600}
+button,select,input{font:inherit;color:var(--tx);background:#fff;border:1px solid var(--ln);border-radius:6px;padding:6px 11px}button{cursor:pointer;transition:background .15s}button:hover{background:#f2f5f8}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.p:hover{background:#174f8c}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--ln);border-radius:6px}td,th{padding:6px 9px;border-bottom:1px solid var(--ln);text-align:left}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:12px}.list button{text-align:left;display:flex;flex-direction:column;padding:10px 12px}.list span{color:var(--mu);font-size:12px}
+#game{position:fixed;inset:0;display:none}#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#hud{position:absolute;top:0;left:0;right:0;height:50px;display:flex;gap:14px;align-items:center;padding:0 14px;background:#fff;border-bottom:1px solid var(--ln);box-shadow:0 1px 6px #0001;overflow-x:auto;white-space:nowrap}
+.brand{font-weight:700;letter-spacing:-.3px;color:var(--ac);font-size:15px}.kp{display:flex;flex-direction:column;line-height:1.15}.kp small{color:var(--mu);font-size:10.5px}.kp b{font-size:14px}.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;padding:5px 9px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+#tb{position:absolute;left:12px;top:62px;display:flex;flex-direction:column;gap:4px;width:104px}#tb button{text-align:left;box-shadow:0 1px 3px #0002}#tb button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#pn{position:absolute;right:10px;top:60px;bottom:10px;width:330px;background:#fff;border:1px solid var(--ln);border-radius:10px;box-shadow:0 4px 18px #0002;overflow:auto;padding:10px}
+.tabs{display:flex;border-bottom:1px solid var(--ln);margin-bottom:8px}.tabs button{flex:1;border:0;border-bottom:2px solid transparent;border-radius:0;padding:6px 0;font-size:11px;text-transform:capitalize;color:var(--mu);background:none}.tabs button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+.card{background:#f7f9fb;border:1px solid var(--ln);border-radius:8px;padding:8px;margin:6px 0}.card.sel{border-color:#d98c10;background:#fff8ea}.mu{color:var(--mu)}.g{color:var(--ok)}.r{color:var(--bad)}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kp2{background:#f7f9fb;border:1px solid var(--ln);border-radius:8px;padding:7px 9px}.kp2 small{display:block;color:var(--mu);font-size:11px}.kp2 b{font-size:15px}
+#ts{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#1b2631;color:#fff;padding:8px 14px;border-radius:6px;display:none;max-width:90%;z-index:5}
+#lg{position:absolute;left:12px;bottom:12px;background:#fffffff0;border:1px solid var(--ln);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.6}#lg i{display:inline-block;width:18px;height:4px;margin-right:6px;vertical-align:middle}
+
+@keyframes fin{to{opacity:1}}@keyframes pop{from{transform:translateY(40px) scale(.92);opacity:0}}@keyframes grow{to{width:var(--w)}}@keyframes mv{to{stroke-dashoffset:-36}}@keyframes sway{to{transform:translateY(-1.2px)}}@keyframes hills{to{transform:translateX(-240px)}}@keyframes drift{to{transform:translateX(120vw)}}@keyframes sleep{to{background-position:-60px 0}}
+#md{position:fixed;inset:0;background:#0b1622b8;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;opacity:0}#md.on{display:flex;animation:fin .25s forwards}
+.mdc{width:min(880px,94vw);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 30px 80px #000a;animation:pop .5s cubic-bezier(.2,1.2,.3,1)}
+.hero{height:240px;position:relative;overflow:hidden;background:#cfe5f3}.hero>svg{position:absolute;bottom:0}.hero img{width:100%;height:100%;object-fit:cover;opacity:0;animation:fin .8s .1s forwards}
+.mdb{padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:700px){.mdb{grid-template-columns:1fr}}.mdb p{margin:0 0 6px}
+.bar{height:7px;background:#e5ebf0;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0;animation:grow 1s .35s forwards}
+#menu{padding:0;background:linear-gradient(#0c2238 0%,#1e5276 48%,#f0b365 76%,#f6d79a 100%);overflow:hidden;color:#fff}#menu>*{max-width:none;margin:0}
+
+#menu .gr{position:absolute;left:0;right:0;bottom:0;height:20%;background:#233629}#menu .rl{position:absolute;left:0;right:0;bottom:19%;height:10px;background:repeating-linear-gradient(90deg,#5a4733 0 14px,transparent 14px 30px);animation:sleep .5s linear infinite;border-top:3px solid #9aa4ad}
+#menu .mc{position:absolute;left:7vw;top:13vh}#menu small{letter-spacing:4px;opacity:.75;font-size:12px}#menu h1{margin:10px 0 14px;font-size:clamp(44px,8vw,96px);line-height:.95;letter-spacing:-3px;color:#fff;text-shadow:0 4px 30px #0006}
+#menu p{max-width:460px;opacity:.85;font-size:16px}#menu button{background:#ffffff20;color:#fff;border-color:#ffffff60;backdrop-filter:blur(4px);padding:12px 26px;font-size:15px}#menu button:hover{background:#ffffff35}#menu button.p{background:#f2b134;color:#1b2631;border-color:#f2b134;font-weight:700}
+#menu .ch{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}#menu .ch span{border:1px solid #ffffff40;border-radius:20px;padding:4px 12px;font-size:12px;opacity:.85}
+#menu .sun{position:absolute;right:12vw;bottom:24%;width:160px;height:160px;border-radius:50%;background:radial-gradient(#fff3c4,#f6b94e 60%,transparent 70%);filter:blur(1px)}#menu .cl{position:absolute;top:12%;left:-200px;width:180px;height:44px;border-radius:44px;background:#ffffff22;animation:drift 70s linear infinite}
+
+.pulse{animation:pl 1.1s infinite;outline:2px solid #f2b134;outline-offset:1px}@keyframes pl{0%,100%{box-shadow:0 0 0 0 #f2b134aa}50%{box-shadow:0 0 0 9px #f2b13400}}
+#tut{position:fixed;z-index:60;background:#fff;border-radius:12px;box-shadow:0 10px 40px #0005;padding:14px 16px;display:none;border:1px solid var(--ln)}#tut h3{margin:2px 0 6px;font-size:16px}#tut p{margin:0 0 8px;white-space:pre-line;line-height:1.5}
+#tut.tm{left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,94vw)}#tut.tg{top:58px;left:128px;width:min(400px,calc(100vw - 470px))}
+.tw{overflow-x:auto}body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}#pn.hide{display:none}.hm{display:flex}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media(max-width:820px){
+ #hud{height:48px;gap:8px;padding:0 8px;padding-top:env(safe-area-inset-top)}.brand,.hm,#lg{display:none}#hud select{max-width:110px}
+ #tb{top:calc(56px + env(safe-area-inset-top));left:6px;width:92px}#tb button{padding:9px 10px}
+ #pn{left:0;right:0;bottom:0;top:auto;width:auto;height:46vh;border-radius:16px 16px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom));border-width:1px 0 0}
+ button,select,input{min-height:40px;font-size:14px}input,select{font-size:16px}.tabs button{font-size:10.5px;min-height:36px}
+ .scr{padding:22px 14px}h1{font-size:34px}#ts{bottom:calc(46vh + 12px)}.mdc{width:97vw;max-height:94vh}.hero{height:170px}.kg{grid-template-columns:1fr 1fr!important}
+ #menu .mc{left:5vw;right:5vw;top:8vh}#menu p{font-size:14px}table{font-size:12px}td,th{padding:5px 5px}
+ #tut.tg{left:104px;right:8px;width:auto;top:calc(56px + env(safe-area-inset-top))}#tut.tm{bottom:10px}
+}
+#ver{position:fixed;z-index:8;right:12px;bottom:8px;font:600 11px/1 Inter,"Segoe UI",system-ui,sans-serif;color:#ffffffb0;letter-spacing:.5px;pointer-events:none;text-shadow:0 1px 3px #0006}
+body.ing #ver{right:auto;left:12px;bottom:12px;color:#68788a;text-shadow:none}body.ing #lg{bottom:32px}
+@media(max-width:820px){body.ing #ver{bottom:calc(46vh + 6px)}}
+.phc{position:absolute;left:8px;bottom:6px;background:#000a;color:#fff;font-size:11px;padding:2px 7px;border-radius:4px;max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.phb{position:absolute;right:8px;bottom:6px;padding:3px 10px;font-size:12px;min-height:0;background:#fffe}
+#tt{position:fixed;z-index:30;display:none;pointer-events:none;background:#1b2631f2;color:#fff;padding:7px 10px;border-radius:8px;font-size:12px;line-height:1.45;box-shadow:0 4px 14px #0005;max-width:240px}
+#ver button{pointer-events:auto;font-size:10px;min-height:0!important;padding:1px 6px;margin-left:4px;border-radius:4px;line-height:1.3}#ver .vo{color:#ffb020;font-weight:700}body.ing #ver .vo{color:#b36b00}
+#vn{position:fixed;z-index:9;right:12px;bottom:30px;background:#1b2631;color:#fff;padding:7px 11px;border-radius:7px;font-size:12px;max-width:270px;display:none}body.ing #vn{right:auto;left:12px;bottom:50px}
+input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;vertical-align:middle;accent-color:var(--ac)}label{cursor:pointer}
+@media(max-width:820px){body.ing #vn{bottom:calc(46vh + 28px)}}
+</style></head><body>
+<div id="menu" class="scr on"><div class="sun"></div><div class="cl"></div><div class="cl" style="top:26%;animation-duration:110s;width:120px"></div><svg viewBox="0 0 1200 300" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:19%;width:100%;height:30%"><path d="M0 300V190L140 90L260 180L400 60L560 200L700 110L860 210L1020 80L1200 190V300Z" fill="#13293a" opacity=".75"/><path d="M0 300V230L180 150L330 230L520 140L720 240L900 160L1200 250V300Z" fill="#1b3a34"/></svg><div class="gr"></div><div class="rl"></div>
+<div class="mc"><small>RAILWAY MANAGEMENT SIMULATOR</small><h1>Rail Empire<br>Europe</h1><p>Pick a country, buy its real rolling stock and build a timetabled network of express, semi-fast and commuter services.</p><div class="row"><button class="p" onclick="playGo()">Play</button><button onclick="tutOpen(0)">How to play</button><button id="cont" onclick="load()">Continue</button><button id="sgb" onclick="sgShow()">Saved games</button></div><div class="ch"><span>46 countries</span><span>Real fleets</span><span>Signalling</span><span>Timetables</span><span>Taxes</span></div></div></div>
+<div id="cty" class="scr"></div>
+<div id="sg" class="scr"></div>
+<div id="stp" class="scr"></div><div id="mm" class="scr"></div>
+<div id="game"><canvas id="cv"></canvas>
+<div id="hud"><span class="brand">Rail Empire</span><select id="cs" onchange="G.a=+this.value;render()"></select><span class="kp"><small>Balance</small><b id="cashv"></b></span><span class="kp"><small>Profit today</small><b id="dpv"></b></span><span class="kp hm"><small>Taxes paid</small><b id="txv"></b></span><span id="dtv" class="mu"></span>
+<span class="seg"><button onclick="G.sp=0">❚❚</button><button onclick="G.sp=1">1×</button><button onclick="G.sp=2">4×</button><button onclick="G.sp=3">15×</button></span><span class="seg"><button onclick="zoomBy(1.3)">+</button><button onclick="zoomBy(1/1.3)">−</button><button onclick="fit()">Fit</button></span><button onclick="togglePn()">☰</button><button onclick="toggleMute()" id="mb" title="Sound on/off">🔊</button><button onclick="tutOpen()">?</button><button onclick="save()">Save</button><button onclick="autosave();G=null;show('menu');svRefresh()">Menu</button></div>
+<div id="tb"></div><div id="pn"><div id="ti"></div><div id="tc"></div></div><div id="lg"><i style="background:#1f6fb5"></i>Electrified<br><i style="background:#6b5b4b"></i>Non-electrified<br><i style="background:#c0392b"></i>High-speed</div><div id="ts"></div></div>
+<div id="ver"></div>
+<div id="tut"></div>
+<div id="md" onclick="if(event.target==this)closeM()"><div class="mdc" id="mdc"></div></div>
+<script>
+const $=s=>document.querySelector(s),show=id=>{document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id));$('#game').style.display='none'};
+// ---------- DATA ----------
+const BB=`Albania:19.2,39.6,21.1,42.7;Andorra:1.4,42.4,1.8,42.7;Austria:9.5,46.4,17.2,49;Belarus:23.2,51.2,32.8,56.2;Belgium:2.5,49.5,6.4,51.5;Bosnia and Herzegovina:15.7,42.5,19.6,45.3;Bulgaria:22.4,41.2,28.6,44.2;Croatia:13.5,42.4,19.4,46.6;Cyprus:32.2,34.6,34.6,35.7;Czechia:12.1,48.5,18.9,51.1;Denmark:8,54.5,12.7,57.8;Estonia:21.8,57.5,28.2,59.7;Finland:20.5,59.8,31.6,70.1;France:-5.1,41.3,9.6,51.1;Germany:5.9,47.3,15,55;Greece:19.4,34.8,28.2,41.8;Hungary:16.1,45.7,22.9,48.6;Iceland:-24.5,63.3,-13.5,66.6;Ireland:-10.5,51.4,-6,55.4;Italy:6.6,36.6,18.5,47.1;Kosovo:20,41.8,21.8,43.3;Latvia:21,55.7,28.2,58.1;Liechtenstein:9.47,47.05,9.64,47.27;Lithuania:20.9,53.9,26.8,56.5;Luxembourg:5.7,49.4,6.5,50.2;Malta:14.2,35.8,14.6,36.1;Moldova:26.6,45.5,30.1,48.5;Monaco:7.4,43.72,7.44,43.76;Montenegro:18.4,41.8,20.4,43.6;Netherlands:3.3,50.7,7.3,53.6;North Macedonia:20.4,40.8,23,42.4;Norway:4.5,58,12.5,66;Poland:14.1,49,24.2,54.9;Portugal:-9.6,36.9,-6.1,42.2;Romania:20.2,43.6,29.7,48.3;Russia (European part):28,50,50,62;San Marino:12.4,43.89,12.52,43.99;Serbia:18.8,42.2,23,46.2;Slovakia:16.8,47.7,22.6,49.6;Slovenia:13.4,45.4,16.6,46.9;Spain:-9.4,36,3.4,43.8;Sweden:10.5,55.2,24.5,69.2;Switzerland:5.9,45.8,10.5,47.8;Ukraine:22.1,44.3,40.2,52.4;United Kingdom:-7,49.9,2,58.8;Vatican City:12.44,41.9,12.46,41.91`.split(';').map(s=>{const[n,b]=s.split(':');return[n,b.split(',').map(Number)]});
+const K={"United Kingdom":"GB",Finland:"FI",Germany:"DE",France:"FR",Italy:"IT",Spain:"ES",Netherlands:"NL",Switzerland:"CH",Sweden:"SE",Poland:"PL"};
+// name|P(E=electric,D=diesel)|km/h|seats|price €M  (approximate real-world figures)
+const FL={
+GB:"Class 43 HST|D|200|450|9;Class 91 + Mk4|E|225|470|12;Class 220 Voyager|D|200|190|6;Class 221 Super Voyager|D|200|250|8;Class 150 Sprinter|D|120|140|2;Class 158 Express Sprinter|D|145|140|2.5;Class 170 Turbostar|D|160|160|3.5;Class 185 Desiro|D|160|170|5;Class 313|E|120|290|2.5;Class 319|E|160|320|3;Class 321|E|160|310|3;Class 365 Networker Express|E|160|270|4;Class 390 Pendolino|E|200|480|24;Class 395 Javelin|E|225|340|18;Class 800 IET|E|200|600|28;Class 700 Thameslink|E|160|450|25;Class 345 Elizabeth line|E|145|450|30;Class 755 FLIRT|D|160|230|10;Class 142 Pacer|D|120|120|1;Class 153|D|120|75|1.5;Class 155|D|120|140|2;Class 156 Super Sprinter|D|120|150|2;Class 165 Networker Turbo|D|120|180|3;Class 166 Networker Turbo Express|D|145|190|3.5;Class 168 Clubman|D|160|200|4;Class 175 Coradia|D|160|170|5;Class 180 Adelante|D|200|230|8;Class 195 Civity|D|160|200|7;Class 222 Meridian|D|200|230|9;Class 68 + Mk5 coaches|D|160|450|12;Class 66 + Mk3 coaches|D|120|450|5;Class 331 Civity EMU|E|160|220|7;Class 333|E|160|290|4;Class 350 Desiro|E|160|290|5;Class 357 Electrostar|E|160|300|4.5;Class 360 Desiro|E|160|240|5;Class 375 Electrostar|E|160|230|5;Class 377 Electrostar|E|160|280|5.5;Class 378 Capitalstar (Overground)|E|120|200|6;Class 387|E|175|250|7;Class 444 Desiro|E|160|300|6;Class 450 Desiro|E|160|260|6;Class 455|E|120|300|2.5;Class 465 Networker|E|120|350|3;Class 710 Aventra|E|120|230|9;Class 720 Aventra|E|160|250|10;Class 745 FLIRT|E|160|750|40;Class 801 Azuma|E|200|510|28",
+FI:"Sr1 + IC coaches|E|160|420|8;Sr2 + IC coaches|E|200|420|9;Sr3 + IC coaches|E|210|420|11;Dr16 + coaches|D|140|350|6;Dv12 + coaches|D|125|300|4;Dm12 railcar|D|120|120|2;Sm1|E|120|250|3;Sm2|E|160|290|3.5;Sm3 Pendolino|E|220|350|22;Sm4|E|200|300|8;Sm5 FLIRT|E|160|300|8;Sm6 Allegro|E|250|344|40",
+DE:"ICE 1 (BR 401)|E|280|650|20;ICE 3 (BR 403)|E|300|430|28;ICE T (BR 411)|E|230|390|22;ICE 4 (BR 412)|E|250|830|35;BR 101 + IC coaches|E|200|600|14;BR 146 + Doppelstock|E|160|500|10;BR 218 + coaches|D|160|400|6;S-Bahn BR 423|E|140|190|4;S-Bahn BR 430|E|140|200|5;BR 442 Talent 2|E|160|230|8;BR 612 RegioSwinger|D|160|150|5;BR 648 LINT|D|120|120|3",
+FR:"TGV Atlantique|E|300|485|25;TGV Réseau|E|300|377|26;TGV Duplex|E|320|510|30;TGV POS|E|320|360|30;Avelia Horizon (TGV M)|E|320|740|40;Corail BB 26000 + coaches|E|200|600|10;AGC X 76500|D|160|180|4;Régiolis|E|160|220|9;Régio 2N|E|160|480|12;Z 2N Transilien|E|140|550|10;RER MI 09|E|120|700|20;X 73500|D|140|60|2",
+IT:"ETR 500 Frecciarossa|E|300|590|35;ETR 1000 Frecciarossa|E|300|457|38;ETR 460/485 Pendolino|E|250|480|25;ETR 600 Frecciargento|E|250|432|30;Italo AGV 575|E|300|460|40;E464 + Vivalto|E|160|600|9;E402 + coaches|E|200|450|10;ETR 425 Jazz|E|160|300|9;ETR 521 Rock|E|160|500|12;ALn 501 Minuetto|D|130|130|3",
+ES:"AVE S-100|E|300|329|25;AVE S-102 Talgo 350|E|330|318|28;AVE S-103 Velaro E|E|350|404|35;Avril S-106|E|330|581|40;Alvia S-130|E|250|300|22;Altaria S-104|E|250|230|20;Cercanías 446|E|120|250|8;Cercanías 463 Civia|E|120|320|8;Regional 449|E|140|200|5;Serie 592 diesel|D|120|120|3",
+NL:"ICM Koploper|E|160|340|10;VIRM|E|160|500|12;ICNG|E|200|400|14;ICE 3M|E|300|400|28;Sprinter SLT|E|140|200|5;Sprinter SNG|E|160|250|6;DM90 diesel|D|140|150|3",
+CH:"RABe 501 Giruno|E|250|400|35;ETR 610 Astoro|E|250|390|30;RABDe 500 ICN|E|200|340|20;Re 460 + IC2000|E|200|650|15;RABe 535 Lötschberger|E|200|350|18;FLIRT RABe 523|E|160|250|9;RABe 511 KISS|E|160|600|14;RABe 514 DOSTO|E|160|700|15",
+SE:"X 2000|E|200|300|15;SJ 3000|E|250|400|25;Regina X52|E|200|230|9;X 40 Itino|E|160|400|8;Rc6 + coaches|E|200|450|8;Alstom Coradia Nordic X61|E|200|300|10;Y1 diesel railcar|D|135|75|2",
+PL:"ED250 Pendolino|E|250|402|35;EU44 Husarz + coaches|E|200|500|10;ED161 KISS|E|160|560|16;Newag Impuls|E|160|230|8;EN57 (legacy EMU)|E|110|260|1.5;SA134 Pesa Link|D|120|120|4;SN84 Pesa|D|120|150|3;SM42 + coaches|D|90|300|2",
+EU:"Stadler FLIRT|E|160|300|9;Siemens Desiro ML|E|140|260|8;Alstom Coradia Stream|E|160|250|10;Siemens Vectron + coaches|E|200|500|14;Siemens Velaro|E|300|460|32;Alstom Coradia LINT 54|D|120|120|3;Stadler GTW|D|120|150|4;Intercity diesel set|D|160|350|8"};
+// cities: name,lon,lat,pop(thousands) | edges by index | non-electrified edges
+const MP={
+GB:"London,-.13,51.51,9000;Birmingham,-1.9,52.48,2900;Manchester,-2.24,53.48,2700;Liverpool,-2.98,53.41,900;Leeds,-1.55,53.8,1900;Newcastle,-1.61,54.98,1100;Edinburgh,-3.19,55.95,900;Glasgow,-4.25,55.86,1800;Bristol,-2.59,51.45,900;Cardiff,-3.18,51.48,480;York,-1.08,53.96,200;Sheffield,-1.47,53.38,1400|0-1,1-2,2-3,2-4,4-10,10-5,5-6,6-7,0-8,8-9,1-8,1-11,11-4,0-10,2-7|1-8,1-11,11-4",
+FI:"Helsinki,24.94,60.17,1500;Tampere,23.76,61.5,400;Turku,22.27,60.45,330;Oulu,25.47,65.01,210;Jyväskylä,25.74,62.24,145;Kuopio,27.68,62.89,120;Lahti,25.66,60.98,120;Kouvola,26.7,60.87,80;Seinäjoki,22.84,62.79,65;Rovaniemi,25.72,66.5,65;Joensuu,29.76,62.6,77;Vaasa,21.62,63.1,68;Kajaani,27.73,64.22,36|0-1,0-2,2-1,1-8,8-3,3-9,0-6,6-7,7-5,5-12,12-3,1-4,4-5,5-10,8-11|12-3,5-12,5-10",
+DE:"Berlin,13.4,52.52,3700;Hamburg,10,53.55,1900;Munich,11.58,48.14,1500;Cologne,6.96,50.94,1100;Frankfurt,8.68,50.11,770;Stuttgart,9.18,48.78,630;Düsseldorf,6.77,51.23,620;Leipzig,12.37,51.34,610;Dresden,13.74,51.05,560;Hanover,9.73,52.37,540;Nuremberg,11.08,49.45,510;Bremen,8.8,53.08,570|0-1,0-9,0-7,7-8,0-8,9-1,1-11,11-9,9-4,4-3,3-6,6-9,4-5,5-2,4-10,10-2,7-10,7-4|",
+FR:"Paris,2.35,48.86,10900;Lyon,4.83,45.76,2300;Marseille,5.37,43.3,1900;Lille,3.06,50.63,1200;Bordeaux,-.58,44.84,1200;Toulouse,1.44,43.6,1400;Nantes,-1.55,47.22,980;Strasbourg,7.75,48.57,790;Nice,7.27,43.7,1000;Rennes,-1.68,48.11,730;Montpellier,3.88,43.61,480|0-3,0-1,1-2,2-8,0-4,4-5,0-6,0-9,9-6,0-7,1-10,10-2,5-10,6-4,1-7|",
+IT:"Rome,12.5,41.9,4300;Milan,9.19,45.46,3200;Naples,14.27,40.85,3000;Turin,7.69,45.07,2200;Florence,11.25,43.77,1000;Bologna,11.34,44.49,1000;Venice,12.33,45.44,850;Genoa,8.93,44.41,850;Bari,16.87,41.12,1250;Verona,10.99,45.44,260;Reggio Calabria,15.65,38.11,180|1-3,1-5,5-4,4-0,0-2,1-9,9-6,1-7,3-7,5-6,2-8,9-5,2-10|2-8,2-10",
+ES:"Madrid,-3.7,40.42,6700;Barcelona,2.17,41.39,5500;Valencia,-.38,39.47,1600;Seville,-5.98,37.39,1500;Zaragoza,-.88,41.65,680;Málaga,-4.42,36.72,1000;Bilbao,-2.93,43.26,1000;Córdoba,-4.78,37.88,325;Valladolid,-4.72,41.65,300;Alicante,-.48,38.35,330;A Coruña,-8.41,43.37,245|0-4,4-1,0-2,0-7,7-3,7-5,0-8,8-6,2-9,8-10,2-1|8-10",
+NL:"Amsterdam,4.9,52.37,1150;Rotterdam,4.48,51.92,650;The Hague,4.3,52.08,550;Utrecht,5.12,52.09,360;Eindhoven,5.47,51.44,230;Groningen,6.57,53.22,230;Arnhem,5.9,51.98,160;Maastricht,5.69,50.85,120;Zwolle,6.09,52.51,130;Leeuwarden,5.8,53.2,125;Breda,4.78,51.59,185|0-3,0-2,2-1,1-10,3-6,3-4,4-7,3-8,8-5,8-9,5-9,0-8,4-10,6-8,1-3|",
+CH:"Zurich,8.54,47.38,420;Geneva,6.14,46.2,200;Basel,7.59,47.56,175;Bern,7.45,46.95,135;Lausanne,6.63,46.52,140;Lucerne,8.31,47.05,82;Lugano,8.95,46.01,63;St. Gallen,9.37,47.42,76;Chur,9.53,46.85,36;Sion,7.36,46.23,35|0-2,0-3,3-4,4-1,0-5,5-6,0-7,0-8,3-2,4-9,2-5|",
+SE:"Stockholm,18.07,59.33,2400;Gothenburg,11.97,57.71,1100;Malmö,13,55.6,720;Uppsala,17.64,59.86,230;Linköping,15.62,58.41,165;Örebro,15.2,59.27,125;Västerås,16.54,59.61,130;Sundsvall,17.3,62.39,100;Umeå,20.26,63.83,90;Luleå,22.15,65.58,78;Jönköping,14.16,57.78,140;Norrköping,16.19,58.59,140|0-3,0-11,11-4,4-10,10-2,10-1,1-2,0-6,6-5,5-1,3-7,7-8,8-9|",
+PL:"Warsaw,21.01,52.23,3100;Kraków,19.94,50.06,1400;Łódź,19.46,51.76,1100;Wrocław,17.04,51.11,1000;Poznań,16.93,52.41,1000;Gdańsk,18.65,54.35,1100;Szczecin,14.55,53.43,700;Katowice,19.02,50.26,2000;Lublin,22.57,51.25,420;Białystok,23.16,53.13,300;Bydgoszcz,18,53.12,470|0-2,0-7,7-1,0-5,0-8,0-9,2-3,3-4,4-0,4-6,4-10,10-5,7-3,2-7|"};
+const TY={E:['Express (Intercity)',0.24,3,400],S:['Semi-fast',0.17,2,160],C:['Commuter',0.13,1,120]}; // fare €/pax-km, dwell min, speed cap
+const COL=['#0b5cab','#d1495b','#2a9d8f','#e08a00','#7b4fc9','#3d405b'];
+const fleet=()=>(FL[fk(G?G.c:S.c)]||FL.EU).split(';').map(s=>{const f=s.split('|');return{n:f[0],p:f[1],v:+f[2],s:+f[3],c:+f[4]}});
+// ---------- STATE ----------
+let G=null,S={},cam={x:0,y:0,z:1},tool='pan',tab='fleet',rt={stops:[],ty:'E'},tk=null,last=0,uid=1;
+const cv=$('#cv'),cx=cv.getContext('2d'),C=()=>G.co[G.a],M=t=>G.fl[t.m],money=v=>(v<0?'-':'')+'€'+(Math.abs(v)>=1e6?(Math.abs(v)/1e6).toFixed(1)+'M':Math.round(Math.abs(v)).toLocaleString());
+function toast0(m){const t=$('#ts');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3200)}
+// ---------- MENUS ----------
+$('#cont').style.display=localStorage.getItem('railempire')?'':'none';
+function pickC(n){S={c:n,name:'',col:COL[0],buy:{},cash:0};G=null;const f=fleet();S.fl=f;
+ $('#stp').innerHTML=`<h2>${n}: set up your company</h2><div class="row"><input id="cn" placeholder="Company name" value="${n.split(' ')[0]} Rail Co."> <input type="color" id="cc" value="${S.col}"></div>
+ <p class="mu">Funding is unlimited. Choose your first rolling stock (${fk(n)?'real-world classes used in '+n:'common European types (this country has no passenger rail)'}; figures approximate).</p><div id="sl"></div>
+ <div class="row"><b id="sc"></b><button class="p" onclick="stpNext()">Continue</button><button onclick="show('cty')">Back</button></div>`;show('stp');stpR()}
+function stpR(){const f=S.fl;let sp=0;f.forEach((m,i)=>sp+=(S.buy[i]||0)*m.c*1e6);S.left=S.cash-sp;
+ $('#sl').innerHTML='<table><tr><th>Type</th><th>Power</th><th>km/h</th><th>Seats</th><th>€M</th><th></th></tr>'+f.map((m,i)=>`<tr><td><a href="#" onclick="trainModal(${i});return false" style="color:var(--ac);font-weight:600">${m.n}</a></td><td>${m.p=='E'?'Electric':'Diesel'}</td><td>${m.v}</td><td>${m.s}</td><td>${m.c}</td><td><button onclick="S.buy[${i}]=Math.max(0,(S.buy[${i}]||0)-1);stpR()">−</button> ${S.buy[i]||0} <button onclick="S.buy[${i}]=(S.buy[${i}]||0)+1;stpR()">+</button></td></tr>`).join('')+'</table>';
+ $('#sc').textContent='Fleet value: '+money(-S.left)}
+function stpNext(){if(!Object.values(S.buy).some(x=>x))return alert('Buy at least one train.');S.name=$('#cn').value||'Rail Co.';S.col=$('#cc').value;
+ const k=K[S.c];$('#mm').innerHTML=`<h2>${S.c}: choose a map</h2><div class="row"><button class="p" ${k?'':'disabled'} onclick="start('ex')">Existing railway network${k?'':' (not available)'}</button><button class="p" onclick="start('cu')">Create my own map</button><button onclick="show('stp')">Back</button></div><p class="mu">Existing: real cities and main lines, ready to run services. Custom: place and name cities, then lay track (electrified or diesel).</p>`;show('mm')}
+function mkCo(n,col,cash){return{n,col,cash,loan:0,tr:[],ro:[],rep:60,fare:1,di:0,de:0,lp:0,brk:0}}
+function start(mode){const b=BB.find(x=>x[0]==S.c)[1],k=Math.cos((b[1]+b[3])/2*Math.PI/180),px=(lo,la)=>[(lo-b[0])*111.3*k,(b[3]-la)*111.2];
+ G={c:S.c,mode,W:(b[2]-b[0])*111.3*k,H:(b[3]-b[1])*111.2,b,k,cities:[],edges:[],co:[],a:0,t:0,sp:1,day:0,fl:fleet()};
+ const co=mkCo(S.name,S.col,0);for(const i in S.buy)for(let j=0;j<S.buy[i];j++)co.tr.push({id:uid++,m:+i,cond:100,r:null});G.co.push(co);
+ if(mode=='ex'){const[c,e,d]=MP[K[S.c]].split('|'),dn=d.split(',');c.split(';').forEach(s=>{const f=s.split(','),[x,y]=px(+f[1],+f[2]);G.cities.push({n:f[0],x,y,pop:+f[3],w:0})});
+  e.split(',').forEach(s=>{const[a,b2]=s.split('-').map(Number),A=G.cities[a],B=G.cities[b2];G.edges.push({a,b:b2,km:Math.hypot(A.x-B.x,A.y-B.y)*1.2,el:!dn.includes(s),o:-1})})}
+ fit();$('#game').style.display='block';document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on'));render();toast(mode=='ex'?'Open the Routes tab and click cities to plan a service.':'Use the City tool to place cities, then Track to connect them.')}
+function fit(){cv.width=innerWidth;cv.height=innerHeight;cam.z=Math.min(cv.width/(G.W+80),cv.height/(G.H+120));cam.x=(cv.width-G.W*cam.z)/2;cam.y=(cv.height-G.H*cam.z)/2+20}
+function save(){localStorage.setItem('railempire',JSON.stringify({G,uid}));toast('Game saved')}
+function load(){const d=JSON.parse(localStorage.getItem('railempire'));G=d.G;uid=d.uid;S.c=G.c;fit();initGeo();$('#game').style.display='block';document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on'));render()}
+// ---------- PANEL / UI ----------
+function render0(){$('#cs').innerHTML=G.co.map((c,i)=>`<option value="${i}" ${i==G.a?'selected':''}>${c.n}</option>`).join('');
+ $('#tb').innerHTML=[['pan','✋ Pan'],['city','🏙 City'],['track','🛤 Track'],['route','🚆 Route']].filter(t=>t[0]!='city'||1).map(t=>`<button class="${tool==t[0]?'on':''}" onclick="tool='${t[0]}';tk=null;render()">${t[1]}</button>`).join('');
+ const co=C(),f=G.fl,own=co.tr.map(t=>{const m=M(t),r=co.ro.find(x=>x.id==t.r);return`<div class="card"><b>${m.n}</b> <span class="mu">${m.p=='E'?'⚡':'⛽'} ${m.v} km/h · ${m.s} seats</span><br>Condition <span class="${t.cond<45?'r':'g'}">${t.cond.toFixed(0)}%</span> · ${r?r.nm:'<i>idle</i>'}<div class="row"><button onclick="overhaul(${t.id})">Overhaul ${money(m.c*3e4)}</button><button onclick="sell(${t.id})">Sell ${money(m.c*1e6*.55*t.cond/100)}</button></div></div>`}).join('');
+ const free=co.tr.filter(t=>t.r==null),tabs=['fleet','routes','finance','companies'];let h=`<div class="tabs">${tabs.map(t=>`<button class="${tab==t?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('')}</div>`;
+ if(tab=='fleet')h+=`<div class="card"><select id="bm" style="width:100%">${f.map((m,i)=>`<option value="${i}">${m.n} · ${m.v} km/h · ${m.s} seats · €${m.c}M</option>`).join('')}</select><div class="row"><button class="p" onclick="buy(+$('#bm').value)">Buy train</button></div></div>`+(own||'<p class="mu">No trains yet.</p>');
+ if(tab=='routes'){h+=`<div class="card"><b>Plan a route</b><p class="mu">Select the Route tool, then click cities in order. Express stops only where you click; semi-fast also serves cities over 150k; commuter stops everywhere.</p>
+ <input id="rn" placeholder="Route name (optional)" style="width:100%;margin:4px 0"><div class="row"><select onchange="rt.ty=this.value">${Object.entries(TY).map(([k,v])=>`<option value="${k}" ${rt.ty==k?'selected':''}>${v[0]}</option>`).join('')}</select><select id="rtn">${free.map(t=>`<option value="${t.id}">${M(t).n} #${t.id}</option>`).join('')||'<option value="">No free train</option>'}</select></div>
+ <div>${rt.stops.map(i=>G.cities[i].n).join(' → ')||'<i class="mu">no stops yet</i>'}</div><div class="row"><button class="p" onclick="mkRoute()">Create route</button><button onclick="rt.stops=[];render()">Clear</button></div></div>`;
+ h+=co.ro.map(r=>`<div class="card"><b>${r.nm}</b> <span class="mu">${TY[r.ty][0]} · ${r.len.toFixed(0)} km</span><br>${co.tr.filter(t=>t.r==r.id).length} train(s) · earned ${money(r.inc)} · ${r.pax.toLocaleString()} pax<div class="row"><button onclick="addT(${r.id})">+ Train</button><button onclick="delR(${r.id})">Delete</button></div></div>`).join('')}
+ if(tab=='finance')h+=`<div class="card">Cash <b>${money(co.cash)}</b><br>Loan ${money(co.loan)} (6% p.a.)<br>Yesterday: income ${money(co.lp?co.li:0)} · profit <span class="${co.lp<0?'r':'g'}">${money(co.lp)}</span><br>Reputation ${co.rep.toFixed(0)}/100<div class="row"><button onclick="loan(50e6)">Borrow €50M</button><button onclick="loan(-50e6)">Repay €50M</button></div></div>
+ <div class="card">Ticket price ×<b>${co.fare.toFixed(2)}</b><input type="range" min=".6" max="1.8" step=".05" value="${co.fare}" style="width:100%" onchange="C().fare=+this.value;render()"><p class="mu">Higher fares earn more per passenger but cut demand.</p></div>
+ <p class="mu">Costs: energy/fuel + track access per km, staff, leasing, track maintenance, interest. Peak hours (7–9, 16–19) bring more passengers. Worn trains break down: overhaul them.</p>`;
+ if(tab=='companies')h+=G.co.map((c,i)=>`<div class="card"><b style="color:${c.col}">${c.n}</b> ${i==G.a?'(active)':`<button onclick="G.a=${i};render()">Switch</button>`}<br>Cash ${money(c.cash)} · ${c.tr.length} trains · ${c.ro.length} routes</div>`).join('')+`<div class="card"><input id="nc" placeholder="New company name" style="width:100%"><div class="row"><button class="p" onclick="newCo()">Found company (€300M)</button></div></div>`;
+ if(!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)))$('#tc').innerHTML=h}
+function hud(){const co=C();$('#cashv').textContent=money(co.cash);const d=new Date(Date.UTC(2026,0,1,5)+G.t*6e4);$('#dtv').textContent=d.toUTCString().slice(0,22)+' · '+['paused','1×','4×','15×'][G.sp]}
+// ---------- NETWORK ----------
+const ek=(a,b)=>{const e=G.edges.find(e=>(e.a==a&&e.b==b)||(e.a==b&&e.b==a));return e&&e.km};
+function pf(a,b,el){const n=G.cities.length,d=Array(n).fill(1e9),p=Array(n).fill(-1),u=Array(n).fill(0);d[a]=0;
+ for(;;){let i=-1;for(let k=0;k<n;k++)if(!u[k]&&d[k]<1e9&&(i<0||d[k]<d[i]))i=k;if(i<0||i==b)break;u[i]=1;
+  for(const e of G.edges){const j=e.a==i?e.b:e.b==i?e.a:-1;if(j<0||(el&&!e.el))continue;if(d[i]+e.km<d[j]){d[j]=d[i]+e.km;p[j]=i}}}
+ if(d[b]>=1e9)return null;const r=[b];while(r[0]!=a)r.unshift(p[r[0]]);return r}
+function mkRoute(){const co=C(),tid=+$('#rtn').value,t=co.tr.find(x=>x.id==tid),st=rt.stops;if(!t)return toast('Buy or free a train first');if(st.length<2)return toast('Pick at least 2 cities');
+ const el=M(t).p=='E',path=[st[0]];for(let i=1;i<st.length;i++){const s=pf(st[i-1],st[i],el);if(!s)return toast(el?'No electrified track between those cities for an electric train':'Cities are not connected by track');path.push(...s.slice(1))}
+ const cum=[0];for(let i=1;i<path.length;i++)cum.push(cum[i-1]+ek(path[i-1],path[i]));let k=0;
+ const sa=path.map((c,i)=>{let s=i==0||i==path.length-1;if(k<st.length&&c==st[k]){s=true;k++}if(rt.ty=='C'||(rt.ty=='S'&&G.cities[c].pop>=150))s=true;return s});
+ const sp=[];sa.forEach((s,i)=>s&&sp.push(i));const r={id:uid++,ty:rt.ty,path,cum,sp,len:cum[cum.length-1],inc:0,pax:0,nm:TY[rt.ty][0].split(' ')[0]+' '+G.cities[path[0]].n+'–'+G.cities[path[path.length-1]].n};
+ co.ro.push(r);place(co,t,r);rt.stops=[];tab='routes';render();toast('Route created')}
+function place(co,t,r){t.r=r.id;t.si=0;t.dir=1;t.pos=r.cum[r.sp[0]];t.px=0;t.sk=0;arrive(co,t,r,0);t.tm=Math.random()*4}
+function addT(rid){const co=C(),r=co.ro.find(x=>x.id==rid),el=co.tr.filter(t=>t.r==rid).some(t=>M(t).p=='E');
+ const t=co.tr.find(t=>t.r==null&&(!el||M(t).p=='E'||r.path.every((c,i)=>i==0||G.edges.find(e=>(e.a==c&&e.b==r.path[i-1]||e.b==c&&e.a==r.path[i-1])).el)));if(!t)return toast('No compatible free train');
+ place(co,t,r);const s=Math.floor(Math.random()*(r.sp.length-1));t.si=s;t.pos=r.cum[r.sp[s]];render()}
+function delR(rid){const co=C();co.tr.forEach(t=>{if(t.r==rid)t.r=null});co.ro=co.ro.filter(r=>r.id!=rid);render()}
+function build(a,b){const co=C(),A=G.cities[a],B=G.cities[b],e=G.edges.find(e=>(e.a==a&&e.b==b)||(e.a==b&&e.b==a));
+ if(e){if(e.el)return toast('Already electrified');const c=e.km*.5e6;if(co.cash<c)return toast('Need '+money(c)+' to electrify');co.cash-=c;e.el=true;return toast('Electrified for '+money(c))}
+ const km=Math.hypot(A.x-B.x,A.y-B.y)*1.15,el=confirm('Electrify this line? (+€0.5M/km, needed for electric trains)'),c=km*(.8e6+(el?.5e6:0));
+ if(co.cash<c)return toast('Need '+money(c)+' for '+km.toFixed(0)+' km');co.cash-=c;G.edges.push({a,b,km,el,o:G.a});toast('Built '+km.toFixed(0)+' km for '+money(c))}
+// ---------- SIMULATION ----------
+function arrive(co,t,r,si){t.si=si;const c=G.cities[r.path[r.sp[si]]],rev=t.px*t.sk*TY[r.ty][1]*co.fare;co.cash+=rev;co.di+=rev;r.inc+=rev;t.px=0;
+ if(si==0)t.dir=1;else if(si==r.sp.length-1)t.dir=-1;const ns=si+t.dir;t.sk=Math.abs(r.cum[r.sp[ns]]-r.cum[r.sp[si]]);
+ const take=Math.min(M(t).s,Math.floor(c.w*.5*dem(co,r.ty)));c.w-=take;t.px=take;r.pax+=take;t.st='dwell';t.tm=TY[r.ty][2]+Math.random()*2}
+function step(dt){G.t+=dt;const h=(G.t/60+5)%24,pk=(h>=7&&h<9)||(h>=16&&h<19)?1.8:h<5.5?.2:1;
+ G.cities.forEach(c=>{c.w=Math.min(c.pop*8,c.w+c.pop*1000*.0035/1440*pk*dt)});
+ G.co.forEach((co,ci)=>{co.tr.forEach(t=>{const r=co.ro.find(x=>x.id==t.r);if(!r)return;const m=M(t);
+  if(t.st!='run'){t.tm-=dt;if(t.tm<=0)t.st='run';return}
+  const tg=r.cum[r.sp[t.si+t.dir]],d=tg-t.pos,ad=Math.abs(d),df=Math.abs(t.pos-r.cum[r.sp[t.si]]);
+  const v=Math.min(m.v,TY[r.ty][3])*(.55+.45*t.cond/100)*Math.min(1,Math.max(.3,ad/6),Math.max(.3,df/6)),mv=v*dt/60,km=Math.min(mv,ad);
+  const cost=km*(m.p=='E'?2:3.2)+km*(G.mode=='ex'?.5:0)+dt/60*35;co.cash-=cost;co.de+=cost;t.cond=Math.max(0,t.cond-km*.0008);
+  if(t.cond<35&&Math.random()<(35-t.cond)/35*.0006*km){t.st='brk';t.tm=20+Math.random()*60;co.rep=Math.max(0,co.rep-1);if(ci==G.a)toast(m.n+' broke down on '+r.nm)}
+  if(mv>=ad){t.pos=tg;arrive(co,t,r,t.si+t.dir)}else t.pos+=Math.sign(d)*mv})});
+ const dd=Math.floor(G.t/1440);if(dd>G.day){G.day=dd;G.co.forEach((co,i)=>{let c=co.loan*.06/365;co.tr.forEach(t=>{c+=M(t).c*30+(t.r?500:0)});G.edges.forEach(e=>{if(e.o==i)c+=e.km*350});co.cash-=c;co.de+=c;dayClose(co,i);co.rep=Math.min(100,co.rep+.4);if(co.cash<-100e6&&i==G.a)toast('Warning: deeply in debt!')});render()}}
+// ---------- DRAW ----------
+function xy(r,p){let i=1;while(i<r.cum.length-1&&r.cum[i]<p)i++;const a=G.cities[r.path[i-1]],b=G.cities[r.path[i]],l=r.cum[i]-r.cum[i-1]||1,f=Math.min(1,Math.max(0,(p-r.cum[i-1])/l));return[a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f]}
+function draw(){const z=cam.z;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0a1520';cx.fillRect(0,0,cv.width,cv.height);cx.setTransform(z,0,0,z,cam.x,cam.y);
+ cx.fillStyle='#16293a';cx.fillRect(0,0,G.W,G.H);cx.strokeStyle='#1f3a50';cx.lineWidth=1/z;const gl=111.3*G.k;
+ for(let lo=Math.ceil(G.b[0]);lo<G.b[2];lo++){const x=(lo-G.b[0])*gl;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,G.H);cx.stroke()}
+ for(let la=Math.ceil(G.b[1]);la<G.b[3];la++){const y=(G.b[3]-la)*111.2;cx.beginPath();cx.moveTo(0,y);cx.lineTo(G.W,y);cx.stroke()}
+ G.edges.forEach(e=>{const A=G.cities[e.a],B=G.cities[e.b];cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.strokeStyle='#6d8499';cx.lineWidth=3/z;cx.stroke();
+  if(e.el){cx.strokeStyle='#ffc93388';cx.lineWidth=1/z;cx.setLineDash([4/z,4/z]);cx.stroke();cx.setLineDash([])}});
+ G.co.forEach(co=>co.ro.forEach(r=>{cx.beginPath();r.path.forEach((c,i)=>{const q=G.cities[c];i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y)});cx.strokeStyle=co.col+'99';cx.lineWidth=(r.ty=='E'?3:r.ty=='S'?2:1.2)/z;cx.stroke()}));
+ G.cities.forEach((c,i)=>{const R=(4+Math.sqrt(c.pop)/12)/z;cx.beginPath();cx.arc(c.x,c.y,R,0,7);cx.fillStyle=rt.stops.includes(i)||tk==i?'#ffc933':'#e6eef5';cx.fill();cx.strokeStyle='#0d1b2a';cx.lineWidth=2/z;cx.stroke();
+  cx.fillStyle='#e6eef5';cx.font=`${12/z}px sans-serif`;cx.fillText(c.n,c.x+R+3/z,c.y+4/z);cx.fillStyle='#8fa7bb';cx.font=`${10/z}px sans-serif`;cx.fillText('⌛'+Math.round(c.w),c.x+R+3/z,c.y+15/z)});
+ G.co.forEach(co=>co.tr.forEach(t=>{const r=co.ro.find(x=>x.id==t.r);if(!r)return;const[x,y]=xy(r,t.pos);cx.beginPath();cx.arc(x,y,5/z,0,7);cx.fillStyle=co.col;cx.fill();cx.strokeStyle=t.st=='brk'?'#ff3b30':'#fff';cx.lineWidth=(t.st=='brk'?3:1.5)/z;cx.stroke()}))}
+function loop(ts){if(G&&$('#game').style.display=='block'){const dt=Math.min((ts-last)/1000,.1)*[0,2,8,30][G.sp];if(G.sp)step(dt);hud();draw()}last=ts;requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// ---------- INPUT ----------
+let dr=null,moved=0;const wp=e=>[(e.offsetX-cam.x)/cam.z,(e.offsetY-cam.y)/cam.z],hit=(x,y)=>G.cities.findIndex(c=>Math.hypot(c.x-x,c.y-y)<14/cam.z);
+cv.onpointerdown=e=>{dr=[e.clientX,e.clientY,cam.x,cam.y];moved=0;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!dr)return;const dx=e.clientX-dr[0],dy=e.clientY-dr[1];moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));cam.x=dr[2]+dx;cam.y=dr[3]+dy};
+cv.onpointerup=e=>{dr=null;if(moved<5)click(...wp(e))};
+cv.onwheel=e=>{e.preventDefault();const f=e.deltaY<0?1.15:1/1.15,[wx,wy]=wp(e);cam.z*=f;cam.x=e.offsetX-wx*cam.z;cam.y=e.offsetY-wy*cam.z};
+addEventListener('resize',()=>{if(G)resizeCv()});
+function click(x,y){const c=hit(x,y),co=C();
+ if(tool=='city'&&c<0){if(x<0||y<0||x>G.W||y>G.H)return toast('Outside '+G.c);const n=prompt('City name');if(!n)return;const pop=+prompt('Population (thousands)',200)||100;if(co.cash<5e6)return toast('Stations cost €5M');co.cash-=5e6;G.cities.push({n,x,y,pop,w:0})}
+ else if(tool=='track'&&c>=0){if(tk==null)tk=c;else{if(tk!=c)build(tk,c);tk=null}}
+ else if(tool=='route'&&c>=0){if(rt.stops[rt.stops.length-1]!=c)rt.stops.push(c);tab='routes'}
+ else if(tool=='pan'&&c>=0)toast(`${G.cities[c].n}: pop ${G.cities[c].pop}k · ${Math.round(G.cities[c].w)} waiting`);
+ render()}
+setInterval(()=>{if(G&&G.sp&&!/INPUT|SELECT/.test(document.activeElement.tagName)&&!document.querySelector('#tc details[open]'))render()},4000);
+// ======== v2 overrides ========
+const OUT={
+GB:"-5.7,50.1;-3.5,50.3;-1.1,50.7;1.4,51.2;1.7,52.6;0.3,53.0;0.1,53.6;-0.9,54.5;-1.5,55.4;-2.1,55.9;-3.0,56.0;-2.5,56.6;-1.8,57.5;-3.3,57.7;-4.0,57.5;-3.1,58.6;-5.0,58.6;-5.8,57.5;-5.6,56.3;-4.8,55.8;-5.0,54.9;-3.4,54.9;-3.2,54.1;-3.0,53.3;-4.6,53.3;-4.2,52.8;-4.2,52.2;-5.2,51.8;-3.6,51.4;-3.0,51.2;-4.2,51.2;-5.0,50.4",
+FI:"22.9,59.9;25.5,60.2;28.0,60.6;30.2,61.1;31.5,62.9;29.6,64.5;30.0,66.0;29.2,67.6;28.5,68.9;28.8,69.8;27.0,70.0;25.0,68.7;23.5,68.7;21.0,69.0;21.5,67.8;23.9,66.2;24.6,65.7;25.3,65.1;24.0,64.9;21.2,63.2;21.4,62.0;21.2,61.2;21.5,60.5",
+DE:"7.0,53.3;8.5,53.6;8.6,54.0;8.7,54.9;9.9,54.8;10.9,54.4;12.0,54.2;13.7,54.6;14.2,53.9;14.3,53.0;14.7,52.0;15.0,51.0;14.4,50.9;12.3,50.3;13.5,48.7;13.0,47.5;12.0,47.6;10.2,47.3;9.6,47.6;7.6,47.6;8.2,49.0;6.4,49.5;6.0,50.6;6.0,51.8;7.0,52.2",
+FR:"-1.6,48.7;-4.7,48.4;-2.2,47.2;-1.2,46.1;-1.2,44.7;-1.8,43.4;-0.5,42.8;3.1,42.4;3.2,43.3;4.8,43.4;6.7,43.1;7.5,43.8;7.0,44.5;6.8,45.8;6.1,46.3;7.0,47.5;8.2,48.9;6.3,49.5;4.8,50.1;2.5,51.1;1.6,50.9;1.5,50.0;-0.0,49.5;-1.3,49.6",
+IT:"6.9,45.1;7.0,43.8;8.4,44.0;9.8,44.1;10.5,43.3;11.1,42.4;12.2,41.8;13.7,41.2;15.0,40.0;15.8,39.9;15.7,38.0;17.1,39.0;16.6,39.7;18.4,40.2;17.0,40.7;16.2,41.9;14.0,42.6;13.5,43.6;12.3,44.3;12.4,45.3;13.7,45.8;13.5,46.6;12.2,47.0;10.5,46.8;9.0,46.0;8.0,46.0;7.0,45.9",
+ES:"-9.3,43.1;-8.0,43.7;-5.8,43.6;-1.8,43.4;0.7,42.8;3.2,42.4;3.1,41.7;1.0,41.0;0.0,39.7;-0.3,38.8;-0.7,37.6;-2.1,36.7;-4.4,36.7;-5.4,36.0;-6.4,36.8;-7.4,37.2;-6.9,38.0;-7.2,39.5;-6.9,40.5;-6.8,41.6;-8.2,42.0;-8.8,42.1",
+NL:"3.4,51.4;4.1,52.2;4.7,53.0;5.9,53.4;7.1,53.5;7.2,53.3;7.0,52.6;6.7,52.5;6.9,52.0;6.0,51.8;6.2,51.2;5.9,50.8;5.7,50.8;5.7,51.0;5.0,51.5;4.2,51.4",
+CH:"6.0,46.2;6.8,46.4;7.0,45.9;7.9,45.95;8.9,45.85;9.0,46.4;9.5,46.3;10.4,46.6;10.1,46.9;9.6,47.1;9.5,47.5;8.7,47.7;8.4,47.6;7.6,47.6;7.0,47.4;6.1,46.5",
+SE:"13.0,55.4;14.3,55.5;14.4,56.1;16.0,56.2;16.7,57.2;16.6,57.9;17.0,58.7;16.8,59.5;18.7,60.0;17.2,60.7;17.4,61.7;17.2,62.6;18.9,63.2;20.3,63.8;21.5,64.5;21.8,65.3;22.5,65.8;23.9,65.8;23.7,67.5;22.5,68.5;20.0,69.0;18.0,68.0;16.3,67.9;15.5,66.3;14.0,65.0;12.5,64.0;12.2,63.0;12.8,61.5;12.3,60.5;11.8,59.6;11.2,59.0;11.2,58.3;12.1,57.5;12.9,56.5",
+PL:"14.2,53.9;16.0,54.3;18.4,54.8;19.6,54.4;22.8,54.4;23.5,53.9;23.9,52.7;23.2,52.0;24.1,50.9;22.7,49.6;22.5,49.1;19.8,49.2;18.9,49.4;18.0,50.0;16.8,50.4;15.0,50.9;14.8,51.7;14.6,52.7;14.2,53.4"};
+const LIM={FR:300,ES:300,IT:250,DE:230},WX=['Clear','Rain','Snow','Storm'],WF=[1,.95,.85,.78];let sel=null;
+const inPoly=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
+const eg=(a,b)=>G.edges.find(e=>(e.a==a&&e.b==b)||(e.a==b&&e.b==a));
+$('#cty').innerHTML=`<h2>Select your country</h2><div id="sv"></div><input id="cq" placeholder="Search countries" oninput="fc()" style="width:100%"><div id="cl2" class="list"></div><div class="row"><button onclick="show('menu')">Back</button></div>`;
+function fc(){const q=$('#cq').value.toLowerCase();$('#cl2').innerHTML=BB.filter(b=>b[0].toLowerCase().includes(q)).map(([n])=>`<button onclick="pickC('${n}')"><b>${n}</b><span>${K[n]?'Real fleet and network':'Custom map, generic fleet'}</span></button>`).join('')}fc();
+function start(mode){const b=BB.find(x=>x[0]==S.c)[1],k=Math.cos((b[1]+b[3])/2*Math.PI/180),px=(lo,la)=>[(lo-b[0])*111.3*k,(b[3]-la)*111.2],key=K[S.c];
+ G={c:S.c,mode,W:(b[2]-b[0])*111.3*k,H:(b[3]-b[1])*111.2,b,k,cities:[],edges:[],co:[],a:0,t:0,sp:1,day:0,wx:0,elb:true,hs:false,fl:fleet()};initGeo();
+ const co=mkCo(S.name,S.col,0);for(const i in S.buy)for(let j=0;j<S.buy[i];j++)co.tr.push({id:uid++,m:+i,cond:100,r:null});G.co.push(co);
+ if(mode=='ex'){const[c,e,d]=MP[key].split('|'),dn=d.split(',');c.split(';').forEach(s=>{const f=s.split(','),[x,y]=px(+f[1],+f[2]);G.cities.push({n:f[0],x,y,pop:+f[3],w:0})});
+  e.split(',').forEach(s=>{const[a,b2]=s.split('-').map(Number),A=G.cities[a],B=G.cities[b2];G.edges.push({a,b:b2,km:Math.hypot(A.x-B.x,A.y-B.y)*1.12,el:!dn.includes(s),lim:LIM[key]||200,o:-1})})}
+ fit();$('#game').style.display='block';document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on'));tool='pan';fixCities();render();
+ toast(mode=='ex'?'Select Route, then click cities to plan a service. Click a train to follow it.':'Use City to found cities, then Track to lay line between them.')}
+function render(){render0();const T=[['pan','◎ Select'],['city','● City'],['track','═ Track'],['route','➤ Route']];
+ $('#tb').innerHTML=T.map(t=>`<button class="${tool==t[0]?'on':''}" onclick="tool='${t[0]}';tk=null;render()">${t[1]}</button>`).join('')+(tool=='route'&&rt.stops.length?'<button onclick="rt.stops.pop();render()">Undo stop</button>':'')+(tool=='track'&&tk!=null?'<button class="p" onclick="tk=null;render()">Finish line</button>':'')+(tool=='track'?`<button class="${G.elb?'on':''}" onclick="G.elb=!G.elb;if(!G.elb)G.hs=false;render()">Electrified</button><button class="${G.hs?'on':''}" onclick="G.hs=!G.hs;if(G.hs)G.elb=true;render()">High-speed</button><button class="${G.dbl?'on':''}" onclick="G.dbl=!G.dbl;render()">Double track</button><small class="mu" style="background:#fffe;padding:4px;border-radius:4px">Click a city, then click the map to drop waypoints or another city. Click the last point to stop. Click an existing line to upgrade.</small>`:'')}
+function build(a,b){const co=C(),A=G.cities[a],B=G.cities[b],e=eg(a,b),pay=c=>{if(co.cash<c){toast('Need '+money(c));return false}co.cash-=c;toast('Spent '+money(c));return true};
+ if(e){if(G.hs&&(e.lim||200)<300){if(pay(e.km*2.4e6)){e.lim=300;e.el=true}}else if(G.elb&&!e.el){if(pay(e.km*.5e6))e.el=true}else toast('Nothing to upgrade here');return true}
+ const km=Math.hypot(A.x-B.x,A.y-B.y)*1.05,c=km*(G.hs?3.2e6:.8e6+(G.elb?.5e6:0));if(!pay(c))return false;
+ G.edges.push({a,b,km,el:G.elb||G.hs,lim:G.hs?300:160,o:G.a,dbl:!!G.dbl||G.hs});return true}
+function mkRoute(){const co=C(),t=co.tr.find(x=>x.id==+$('#rtn').value),st=rt.stops;if(!t)return toast('Buy or free a train first');if(st.length<2)return toast('Pick at least 2 cities');
+ const el=M(t).p=='E',path=[st[0]];for(let i=1;i<st.length;i++){const s=pf(st[i-1],st[i],el);if(!s)return toast(el?'No electrified track between those cities for an electric train':'Cities are not connected by track');path.push(...s.slice(1))}
+ const cum=[0],lm=[];for(let i=1;i<path.length;i++){const e=eg(path[i-1],path[i]);cum.push(cum[i-1]+e.km);lm.push(e.lim||200)}let k=0;
+ const sa=path.map((c,i)=>{const q=G.cities[c];if(q.wp)return false;let s=i==0||i==path.length-1;if(k<st.length&&c==st[k]){s=true;k++}if(rt.ty=='C'||(rt.ty=='S'&&q.pop>=150))s=true;return s});
+ const sp=[];sa.forEach((s,i)=>s&&sp.push(i));const r={id:uid++,ty:rt.ty,path,cum,lm,sp,len:cum[cum.length-1],inc:0,pax:0,nm:($('#rn')&&$('#rn').value)||TY[rt.ty][0].split(' ')[0]+' '+G.cities[path[0]].n+'–'+G.cities[path[path.length-1]].n};
+ co.ro.push(r);place(co,t,r);rt.stops=[];tab='routes';render();toast('Route created')}
+function arrive(co,t,r,si){t.si=si;const c=G.cities[r.path[r.sp[si]]],rev=t.px*t.sk*TY[r.ty][1]*co.fare;co.cash+=rev;co.di+=rev;r.inc+=rev;t.px=0;
+ if(t.sc){t.dl=Math.max(0,(G.t-t.t0)-t.sc);co.pn=(co.pn||0)+1;if(t.dl<5)co.ot=(co.ot||0)+1;else co.rep=Math.max(0,co.rep-.05);t.sc=0}
+ if(si==0)t.dir=1;else if(si==r.sp.length-1)t.dir=-1;const ns=si+t.dir;t.sk=Math.abs(r.cum[r.sp[ns]]-r.cum[r.sp[si]]);
+ const take=Math.min(M(t).s,Math.floor(c.w*.5*dem(co,r.ty)));c.w-=take;t.px=take;r.pax+=take;t.st='dwell';t.tm=TY[r.ty][2]+take/45+Math.random()*1.5}
+function step(dt){G.t+=dt;const h=(G.t/60+5)%24,pk=(h>=7&&h<9)||(h>=16&&h<19)?1.8:h<5.5?.2:1;
+ G.cities.forEach(c=>{if(!c.wp)c.w=Math.min(c.pop*8,c.w+c.pop*1000*.012/1440*pk*dt*(G.wx>2?.7:1))});
+ G.co.forEach((co,ci)=>{co.tr.forEach(t=>{const r=co.ro.find(x=>x.id==t.r);if(!r)return;const m=M(t);
+  if(t.st!='run'){t.tm-=dt;t.v=0;if(t.tm<=0){t.st='run';t.t0=G.t;t.sc=t.sk/(Math.min(m.v,TY[r.ty][3])*.7)*60+1}return}
+  const tg=r.cum[r.sp[t.si+t.dir]],d=tg-t.pos,ad=Math.abs(d),df=Math.abs(t.pos-r.cum[r.sp[t.si]]);let i=1;while(i<r.cum.length-1&&r.cum[i]<t.pos)i++;
+  let v=Math.min(m.v,TY[r.ty][3],(r.lm&&r.lm[i-1])||200)*(.55+.45*t.cond/100)*WF[G.wx]*Math.min(1,Math.max(.3,ad/6),Math.max(.3,df/6));
+  for(const u of co.tr)if(u!=t&&u.r==t.r&&u.dir==t.dir){const g=(u.pos-t.pos)*t.dir;if(g>0&&g<4)v*=Math.max(.05,(g-.5)/3.5)}
+  t.v=v;const mv=v*dt/60,km=Math.min(mv,ad),cost=km*(m.p=='E'?7:11)+km*(G.mode=='ex'?2.5:0)+dt/60*120;co.cash-=cost;co.de+=cost;t.cond=Math.max(0,t.cond-km*.0008);
+  if(t.cond<45&&Math.random()<(45-t.cond)/45*.0012*km){t.st='brk';t.tm=20+Math.random()*60;co.rep=Math.max(0,co.rep-1);if(ci==G.a)toast(m.n+' failed on '+r.nm)}
+  if(mv>=ad){t.pos=tg;arrive(co,t,r,t.si+t.dir)}else t.pos+=Math.sign(d)*mv})});
+ const dd=Math.floor(G.t/1440);if(dd>G.day){G.day=dd;const rr=Math.random(),mo=new Date(Date.UTC(2026,0,1)+G.t*6e4).getUTCMonth();G.wx=rr<.65?0:rr<.9?([0,1,2,10,11].includes(mo)?2:1):3;
+  G.co.forEach((co,i)=>{let c=co.loan*.06/365;co.tr.forEach(t=>{c+=M(t).c*110+(t.r?1500:0)});G.edges.forEach(e=>{if(e.o==i)c+=e.km*350*((e.lim||0)>=300?2:1)});co.cash-=c;co.de+=c;dayClose(co,i);co.rep=Math.min(100,co.rep+.4);0});render()}}
+function hud(){const co=C();$('#cashv').textContent=money(co.cash);const d=new Date(Date.UTC(2026,0,1,5)+G.t*6e4);$('#dtv').textContent=d.toUTCString().slice(5,22)+' · '+['Paused','1×','4×','15×'][G.sp]+' · '+WX[G.wx||0]+(co.n?' · '+Math.round(100*(co.ot||0)/co.n)+'% punctual':'')}
+function tinfo(){const el=$('#ti');if(!G||!sel){el.innerHTML='';return}const co=G.co.find(c=>c.tr.includes(sel));if(!co){sel=null;el.innerHTML='';return}
+ const t=sel,m=M(t),r=co.ro.find(x=>x.id==t.r);let h=`<div class="card sel"><b>${m.n}</b><button style="float:right;padding:0 6px" onclick="sel=null;tinfo()">✕</button><br><span class="mu">${co.n} · ${m.p=='E'?'electric':'diesel'} · ${m.v} km/h</span>`;
+ if(!r)h+='<br>Not assigned to a route.';else{const ni=r.sp[t.si+t.dir],nx=G.cities[r.path[ni]],d=Math.abs(r.cum[ni]-t.pos),v=t.v||0;
+  h+=`<br>${r.nm} (${TY[r.ty][0]})<br>${t.st=='dwell'?'Boarding at <b>'+G.cities[r.path[r.sp[t.si]]].n+'</b>':t.st=='brk'?'<span class="r">Technical failure</span>':'Running'}<br>Next stop <b>${nx.n}</b> · ${d.toFixed(1)} km${v>1?' · ETA '+Math.round(d/v*60)+' min':''}<br>Speed ${Math.round(v)} km/h · Signal <b>${t.sig||'Clear'}</b> · Load ${t.px}/${m.s}<br>Next stop due ${due(t,r)}<br>Delay ${Math.round(t.dl||0)} min · Condition ${t.cond.toFixed(0)}%<br><span class="mu">${r.sp.map((i,k)=>k==t.si+t.dir?`<b style="color:#e08a00">▶${G.cities[r.path[i]].n}</b>`:G.cities[r.path[i]].n).join(' – ')}</span>`}
+ el.innerHTML=h+'</div>'}setInterval(tinfo,400);
+const hit2=(x,y,nw)=>G.cities.findIndex(c=>(!nw||!c.wp)&&Math.hypot(c.x-x,c.y-y)<(c.wp?(coarse?14:8):(coarse?24:14))/cam.z);
+function click(x,y){const co=C();let ht=null;G.co.forEach(c=>c.tr.forEach(t=>{const r=c.ro.find(q=>q.id==t.r);if(!r||G.ht)return;const[px,py]=xy(r,t.pos);if(Math.hypot(px-x,py-y)<(coarse?24:16)/cam.z)ht=t}));
+ if(ht&&(tool=='pan'||tool=='route')){sel=ht;tinfo();return}
+ if(tool=='pan')sel=null;const c=hit2(x,y,tool!='track');
+ if(tool=='city'&&c<0){if(GEO.out.length?!inGeo(x,y):(x<0||y<0||x>G.W||y>G.H))return toast('Outside '+G.c);const n=prompt('City name');if(!n)return;const pop=+prompt('Population (thousands)',200)||100;co.cx=(co.cx||0)+5e6;G.cities.push({n,x,y,pop,w:0})}
+ else if(tool=='track'){if(tk==null){if(c>=0)tk=c;else toast('Start from a city')}else{let b=c;if(c<0){if(GEO.out.length&&!inGeo(x,y))return toast('Outside '+G.c);b=G.cities.length;G.cities.push({n:'Waypoint',x,y,pop:0,w:0,wp:true})}
+   if(b==tk)tk=null;else if(build(tk,b))tk=b;else if(c<0)G.cities.pop()}}
+ else if(tool=='route'&&c>=0){if(rt.stops[rt.stops.length-1]!=c)rt.stops.push(c);tab='routes'}
+ else if(tool=='pan'&&c>=0)toast(`${G.cities[c].n}: ${G.cities[c].pop}k people · ${Math.round(G.cities[c].w)} waiting`);
+ render()}
+addEventListener('keydown',e=>{if(G&&e.key=='Escape'){tk=null;rt.stops=[];sel=null;render()}});
+function draw0(){const z=cam.z;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#bcd7e8';cx.fillRect(0,0,cv.width,cv.height);cx.setTransform(z,0,0,z,cam.x,cam.y);
+ const T=GEO;cx.lineJoin='round';
+ if(T.nb.length){cx.fillStyle='#e4e7e2';cx.fill(T.pN,'evenodd');cx.strokeStyle='#a5b2bc';cx.lineWidth=1/z;cx.stroke(T.pN)}
+ cx.fillStyle='#b9d9a4';cx.fill(T.pC,'evenodd');cx.save();cx.clip(T.pC,'evenodd');cx.strokeStyle='#d4ebc3';cx.lineWidth=30/z;cx.stroke(T.pC);
+ cx.fillStyle='#a6d0e8';cx.fill(T.pL,'evenodd');cx.strokeStyle='#78acca';cx.lineWidth=.8/z;cx.stroke(T.pL);cx.restore();
+ cx.strokeStyle='#4f6a58';cx.lineWidth=1.8/z;cx.stroke(T.pC);
+ const hl=sel&&G.co.flatMap(c=>c.ro).find(r=>r.id==sel.r);cx.lineCap='round';
+ G.co.forEach(co=>co.ro.forEach(r=>{cx.beginPath();r.path.forEach((c,i)=>{const q=G.cities[c];i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y)});cx.strokeStyle=r==hl?'#ffb000b0':co.col+'40';cx.lineWidth=(r==hl?14:9)/z;cx.stroke()}));
+ cx.lineCap='butt';G.edges.forEach(e=>{const A=G.cities[e.a],B=G.cities[e.b];cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.strokeStyle=(e.lim||200)>=300?'#c0392b':e.el?'#1f6fb5':'#6b5b4b';cx.lineWidth=5/z;cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=1.8/z;cx.setLineDash([5/z,5/z]);cx.stroke();cx.setLineDash([])});
+ G.cities.forEach((c,i)=>{const on=rt.stops.includes(i)||tk==i;if(c.wp){cx.fillStyle=on?'#e08a00':'#44525f';cx.fillRect(c.x-3/z,c.y-3/z,6/z,6/z);return}
+  const R=(4+Math.sqrt(c.pop)/12)/z;cx.beginPath();cx.arc(c.x,c.y,R,0,7);cx.fillStyle=on?'#ffb000':'#fff';cx.fill();cx.strokeStyle='#1c2733';cx.lineWidth=2/z;cx.stroke();
+  });
+ G.co.forEach(co=>co.tr.forEach(t=>{const r=co.ro.find(x=>x.id==t.r);if(!r)return;const[x,y]=xy(r,t.pos),[x2,y2]=xy(r,t.pos+(t.dir||1)*.3);cx.save();cx.translate(x,y);cx.rotate(Math.atan2(y2-y,x2-x));
+  cx.restore()}))}
+// ======== v3: real geography (Natural Earth via CDN) ========
+let GEO={out:[],nb:[],lk:[]},GC=null;
+const GU=['https://cdn.jsdelivr.net/npm/world-atlas@2/countries-10m.json'],LU=['https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_lakes.geojson','https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_lakes.geojson'];
+const fj=async us=>{for(const u of us){try{const r=await fetch(u);if(r.ok)return await r.json()}catch(e){}}return null};
+const mkPath=rs=>{const p=new Path2D();rs.forEach(r=>{r.forEach((q,i)=>i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]));p.closePath()});return p};
+const inGeo=(x,y)=>GEO.out.reduce((n,r)=>n+inPoly(r,x,y),0)%2==1;
+function topoDec(t){const[sx,sy]=t.transform.scale,[tx,ty]=t.transform.translate;
+ const arcs=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>[(x+=p[0])*sx+tx,(y+=p[1])*sy+ty])});
+ const ring=ids=>{const r=[];ids.forEach(i=>{const a=i<0?arcs[~i].slice().reverse():arcs[i];r.push(...(r.length?a.slice(1):a))});return r};
+ return g=>g.type=='Polygon'?g.arcs.map(ring):g.type=='MultiPolygon'?g.arcs.flatMap(p=>p.map(ring)):[]}
+function initGeo(){const key=K[G.c],b=G.b;const out=OUT[key]?[OUT[key].split(';').map(s=>{const[a,c]=s.split(',').map(Number);return[(a-b[0])*111.3*G.k,(b[3]-c)*111.2]})]:[];
+ GEO={out,nb:[],lk:[],pC:mkPath(out.length?out:[[[0,0],[G.W,0],[G.W,G.H],[0,G.H]]]),pN:new Path2D(),pL:new Path2D()};loadGeo()}
+async function loadGeo(){try{if(!GC){toast('Loading real map data…');const[a,l]=await Promise.all([fj(GU),fj(LU)]);if(!a)throw 0;GC={a,l}}buildGeo();toast('Map data loaded')}catch(e){toast('Offline: showing simplified outline (open with internet for real map)')}}
+function buildGeo(){if(!G)return;const t=GC.a,b=G.b,P=(lo,la)=>[(lo-b[0])*111.3*G.k,(b[3]-la)*111.2],ex=.6,sz=Math.max(G.W,G.H),
+ nm={'Bosnia and Herzegovina':'Bosnia and Herz.','Russia (European part)':'Russia','Vatican City':'Vatican'}[G.c]||G.c,
+ near=r=>r.some(p=>p[0]>b[0]-ex&&p[0]<b[2]+ex&&p[1]>b[1]-ex&&p[1]<b[3]+ex),
+ dec=(r,th)=>{const parts=[];let o=[],l=null,pl=null;for(const p of r){if(pl!==null&&Math.abs(p[0]-pl)>180){if(o.length>2)parts.push(o);o=[];l=null}pl=p[0];const q=P(p[0],p[1]);if(!l||Math.hypot(q[0]-l[0],q[1]-l[1])>th){o.push(q);l=q}}if(o.length>2)parts.push(o);return parts},
+ dc=topoDec(t),out=[],nb=[],lk=[];
+ t.objects.countries.geometries.forEach(g=>{const own=g.properties.name==nm;dc(g).forEach(r=>{if(!near(r))return;dec(r,own?Math.min(.5,sz/60):Math.min(1.5,sz/40)).forEach(d=>(own?out:nb).push(d))})});
+ if(GC.l)GC.l.features.forEach(f=>{const g=f.geometry;(g.type=='Polygon'?[g.coordinates]:g.type=='MultiPolygon'?g.coordinates:[]).forEach(poly=>poly.forEach(r=>{if(near(r)){dec(r,Math.min(.3,sz/80)).forEach(d=>lk.push(d))}}))});
+ if(!out.length)return;GEO={out,nb,lk,pC:mkPath(out),pN:mkPath(nb),pL:mkPath(lk)}}
+// ======== v4: unlimited funding, taxes, new UI ========
+tab='overview';
+const CT={GB:.25,FI:.2,DE:.30,FR:.25,IT:.24,ES:.25,NL:.258,CH:.146,SE:.206,PL:.19},VT={GB:0,FI:.10,DE:.07,FR:.10,IT:.10,ES:.10,NL:.09,CH:.081,SE:.06,PL:.08};
+const ctr=()=>CT[K[G.c]]??.2,vat=()=>VT[K[G.c]]??.10,F=co=>co.fr||(co.fr={E:1,S:1,C:1}),pc=v=>(v*100).toFixed(1).replace('.0','')+'%';
+const lg=(co,m)=>{(co.lg=co.lg||[]).unshift(new Date(Date.UTC(2026,0,1,5)+G.t*6e4).toUTCString().slice(5,16)+' · '+m);co.lg.length=Math.min(co.lg.length,10)};
+function dem(co,ty){return({C:1.1,S:.9,E:.7})[ty]/Math.pow(F(co)[ty],1.5)*(.5+co.rep/100)}
+function buy(i){const co=C();co.cx=(co.cx||0)+G.fl[i].c*1e6;co.tr.push({id:uid++,m:i,cond:100,r:null});render()}
+function overhaul(id){const co=C(),t=co.tr.find(x=>x.id==id),c=M(t).c*3e4;co.cash-=c;co.de+=c;t.cond=100;if(t.st=='brk')t.tm=0;render()}
+function sell(id){const co=C(),t=co.tr.find(x=>x.id==id);co.tr=co.tr.filter(x=>x!=t);if(sel==t)sel=null;render()}
+function newCo(){G.co.push(mkCo($('#nc').value||'Company '+(G.co.length+1),COL[G.co.length%6],0));G.a=G.co.length-1;render()}
+function upg(i){const c=G.cities[i],co=C();if((c.lv||1)>=3)return;co.cx=(co.cx||0)+c.pop*2e3+8e6;c.lv=(c.lv||1)+1;render()}
+function zoomBy(f){const cxm=cv.width/2,cym=cv.height/2,wx=(cxm-cam.x)/cam.z,wy=(cym-cam.y)/cam.z;cam.z*=f;cam.x=cxm-wx*cam.z;cam.y=cym-wy*cam.z}
+function build(a,b){const co=C(),A=G.cities[a],B=G.cities[b],e=eg(a,b),cap=c=>{co.cx=(co.cx||0)+c;toast('Invested '+money(c))};
+ if(e){if(G.hs&&(e.lim||200)<300){cap(e.km*2.4e6);e.lim=300;e.el=true}else if(G.elb&&!e.el){cap(e.km*.5e6);e.el=true}else toast('Nothing to upgrade here');return true}
+ const km=Math.hypot(A.x-B.x,A.y-B.y)*1.05;cap(km*(G.hs?3.2e6:.8e6+(G.elb?.5e6:0))*(G.dbl?1.6:1));G.edges.push({a,b,km,el:G.elb||G.hs,lim:G.hs?300:160,o:G.a});return true}
+function arrive(co,t,r,si){t.si=si;const c=G.cities[r.path[r.sp[si]]],g=t.px*t.sk*TY[r.ty][1]*F(co)[r.ty]*3.5,v=g*vat()/(1+vat()),rev=g-v;co.cash+=rev;co.di+=rev;co.vd=(co.vd||0)+v;r.inc+=rev;r.tr=(r.tr||0)+1;t.px=0;
+ if(t.sc){t.dl=Math.max(0,(G.t-t.t0)-t.sc);co.pn=(co.pn||0)+1;if(t.dl<5)co.ot=(co.ot||0)+1;else co.rep=Math.max(0,co.rep-.05);t.sc=0}
+ if(si==0)t.dir=1;else if(si==r.sp.length-1)t.dir=-1;const ns=si+t.dir,lv=c.lv||1;t.sk=Math.abs(r.cum[r.sp[ns]]-r.cum[r.sp[si]]);
+ const take=Math.min(M(t).s,Math.floor(c.w*.7*dem(co,r.ty)*(1+.15*(lv-1))));c.w-=take;t.px=take;r.pax+=take;co.pt=(co.pt||0)+take;t.st='dwell';t.tm=Math.max(.8,TY[r.ty][2]-.25*(lv-1)+take/45+Math.random()*1.5)}
+function dayClose0(co,i){const pay=co.tr.filter(t=>t.r!=null).length*500*.22;co.cash-=pay;co.de+=pay;const pre=co.di-co.de;let tax=0;
+ if(pre>0){const u=Math.min(co.lc||0,pre);co.lc=(co.lc||0)-u;tax=(pre-u)*ctr()}else co.lc=(co.lc||0)-pre;
+ co.cash-=tax;co.ctx=tax;co.dtx=tax+pay+(co.vd||0);co.tt=(co.tt||0)+co.dtx;co.li=co.di;co.lp=pre-tax;
+ (co.h=co.h||[]).push({r:co.di,e:co.de,t:co.dtx,p:co.lp});if(co.h.length>30)co.h.shift();lg(co,`Day closed: result ${money(co.lp)}, taxes ${money(co.dtx)}`);co.sm=snap(co,pre,tax);co.di=co.de=co.vd=0;co.dpx=0;co.ro.forEach(r=>r.td=0)}
+function chart(h){if(!h||h.length<2)return'<p class="mu">The chart appears after two days of operation.</p>';const mx=Math.max(1,...h.map(x=>Math.max(x.r,x.e+x.t))),w=300,ht=90,bw=w/h.length;
+ return`<svg width="${w}" height="${ht}">${h.map((x,i)=>`<rect x="${i*bw+1}" y="${ht-x.r/mx*ht}" width="${bw/2-1}" height="${x.r/mx*ht}" fill="#1f6fb5"/><rect x="${i*bw+bw/2}" y="${ht-(x.e+x.t)/mx*ht}" width="${bw/2-1}" height="${(x.e+x.t)/mx*ht}" fill="#c98a1b"/>`).join('')}</svg><div class="mu">Blue: revenue · Amber: costs and taxes · last ${h.length} days</div>`}
+const kp2=(l,v,c)=>`<div class="kp2"><small>${l}</small><b class="${c||''}">${v}</b></div>`;
+function render0(){const co=C(),f=G.fl,free=co.tr.filter(t=>t.r==null),tabs=['overview','fleet','routes','stations','finance','companies'];
+ $('#cs').innerHTML=G.co.map((c,i)=>`<option value="${i}" ${i==G.a?'selected':''}>${c.n}</option>`).join('');
+ let h=`<div class="tabs">${tabs.map(t=>`<button class="${tab==t?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('')}</div>`;
+ if(tab=='overview')h+=`<div class="kg">${kp2('Balance',money(co.cash),co.cash<0?'r':'')}${kp2('Last day result',money(co.lp||0),(co.lp||0)<0?'r':'g')}${kp2('Taxes paid',money(co.tt||0))}${kp2('Capital invested',money(co.cx||0))}${kp2('Reputation',co.rep.toFixed(0)+'/100')}${kp2('Punctuality',co.pn?Math.round(100*(co.ot||0)/co.pn)+'%':'–')}${kp2('Trains / routes',co.tr.length+' / '+co.ro.length)}${kp2('Passengers carried',(co.pt||0).toLocaleString())}</div><h4>Network status</h4>${netStat()}<h4>Activity</h4>${(co.lg||[]).map(x=>`<div class="mu">${x}</div>`).join('')||'<p class="mu">Nothing yet. Open Routes and click cities with the Route tool.</p>'}`;
+ if(tab=='fleet')h+=`<div class="card"><select id="bm" style="width:100%">${f.map((m,i)=>`<option value="${i}">${m.n} · ${m.v} km/h · ${m.s} seats</option>`).join('')}</select><div class="row"><button class="p" onclick="trainModal(+$('#bm').value)">View and add</button><span class="mu">Funding is unlimited</span></div></div>`+co.tr.map(t=>{const m=M(t),r=co.ro.find(x=>x.id==t.r);return`<div class="card"><b>${m.n}</b> <span class="mu">${m.p=='E'?'electric':'diesel'} · ${m.v} km/h · ${m.s} seats</span><br>Condition <span class="${t.cond<45?'r':'g'}">${t.cond.toFixed(0)}%</span> · ${r?r.nm:'<i>idle</i>'}<div class="row"><button onclick="sel=C().tr.find(x=>x.id==${t.id});tinfo()">Inspect</button><button onclick="overhaul(${t.id})">Overhaul</button><button onclick="sell(${t.id})">Sell</button></div></div>`}).join('');
+ if(tab=='routes')h+=`<div class="card"><b>New route</b><p class="mu">Use the Route tool and click cities in order. Each station decides which services stop there (tick them when you create a city, or select the city later). A route stops at its first and last city and at every station that allows its service type.</p><input id="rn" placeholder="Route name (optional)" style="width:100%;margin:4px 0"><div class="row"><select onchange="rt.ty=this.value">${Object.entries(TY).map(([k,v])=>`<option value="${k}" ${rt.ty==k?'selected':''}>${v[0]}</option>`).join('')}</select><select id="rtn">${free.map(t=>`<option value="${t.id}">${M(t).n} #${t.id}</option>`).join('')||'<option value="">No free train</option>'}</select></div><div>${rt.stops.map(i=>G.cities[i].n).join(' → ')||'<i class="mu">no stops selected</i>'}</div><div class="row"><button class="p" onclick="mkRoute()">Create route</button><button onclick="rt.stops=[];render()">Clear</button></div></div>`+co.ro.map(r=>`<div class="card"><b>${r.nm}</b> <span class="mu">${TY[r.ty][0]} · ${r.len.toFixed(0)} km</span><br>${co.tr.filter(t=>t.r==r.id).length} train(s) · revenue ${money(r.inc)} · avg ${Math.round(r.pax/(r.tr||1))} pax/stop${ttHTML(r,co)}${ttHtml(r)}<div class="row"><select id="at${r.id}" style="max-width:160px" onchange="PK[${r.id}]=this.value"><option value="">Auto: best free train</option>${co.tr.map(t=>`<option value="${t.id}" ${PK[r.id]==t.id?'selected':''}>${M(t).n} #${t.id}${t.r==r.id?' (on route)':t.r!=null?' (moves here)':' (free)'}</option>`).join('')}</select><button onclick="addT(${r.id})">Add train</button><button onclick="delR(${r.id})">Delete</button></div></div>`).join('');
+ if(tab=='stations')h+=G.cities.map((c,i)=>c.wp?'':`<div class="card"><b>${c.n}</b> <span class="mu">${c.pop}k people · level ${c.lv||1}/3 · stops: ${svS(c)}</span><br>${Math.round(c.w)} waiting<div class="row"><button ${(c.lv||1)>=3?'disabled':''} onclick="upg(${i})">Upgrade (more capacity, faster boarding)</button></div></div>`).join('')||'<p class="mu">No stations yet. Use the City tool.</p>';
+ if(tab=='finance')h+=`<div class="card"><b>Last day</b><table><tr><td>Revenue (net of VAT)</td><td>${money(co.li||0)}</td></tr><tr><td>Operating costs</td><td>${money(co.sm?co.sm.cost:0)}</td></tr><tr><td>Corporation tax (${pc(ctr())})</td><td>${money(co.ctx||0)}</td></tr><tr><td><b>Result after tax</b></td><td class="${(co.lp||0)<0?'r':'g'}">${money(co.lp||0)}</td></tr></table><p class="mu">Also paid: ticket VAT ${pc(vat())}, employer payroll charges 22%. Tax-loss carry-forward ${money(co.lc||0)}. Rates are approximate.</p></div><div class="card"><b>Ticket prices</b>${['E','S','C'].map(k=>`<div>${TY[k][0]} ×${F(co)[k].toFixed(2)}<input type="range" min=".6" max="1.8" step=".05" value="${F(co)[k]}" style="width:100%" onchange="F(C()).${k}=+this.value;render()"></div>`).join('')}<p class="mu">Higher fares raise revenue per passenger but reduce demand.</p></div><div class="card">${chart(co.h)}</div>`;
+ if(tab=='companies')h+=G.co.map((c,i)=>`<div class="card"><b style="color:${c.col}">${c.n}</b> ${i==G.a?'(active)':`<button onclick="G.a=${i};render()">Switch</button>`}<br>Balance ${money(c.cash)} · ${c.tr.length} trains · ${c.ro.length} routes</div>`).join('')+`<div class="card"><input id="nc" placeholder="New company name" style="width:100%"><div class="row"><button class="p" onclick="newCo()">Found company</button></div></div>`;
+ $('#tc').innerHTML=h}
+function hud(){const co=C();$('#cashv').textContent=money(co.cash);$('#dpv').textContent=money(co.lp||0);$('#dpv').className=(co.lp||0)<0?'r':'g';$('#txv').textContent=money(co.tt||0);
+ const d=new Date(Date.UTC(2026,0,1,5)+G.t*6e4);$('#dtv').textContent=d.toUTCString().slice(5,22)+' · '+['Paused','1×','4×','15×'][G.sp]+' · '+WX[G.wx||0]}
+function draw(){draw0();drawX();const h=(G.t/60+5)%24,n=h<5||h>=21?.28:h<6?.16:h>=20?.12:0;if(n){cx.setTransform(1,0,0,1,0,0);cx.fillStyle=`rgba(10,25,60,${n})`;cx.fillRect(0,0,cv.width,cv.height)}}
+addEventListener('keydown',e=>{if(G&&e.target.tagName!='INPUT'){if(e.code=='Space'){e.preventDefault();G.sp=G.sp?0:1}if('123'.includes(e.key))G.sp=+e.key}});
+// ======== v5: signalling, timetables, incidents, other traffic ========
+const eidx=(a,b)=>G.edges.findIndex(e=>(e.a==a&&e.b==b)||(e.a==b&&e.b==a)),dblE=e=>e.dbl??(e.o==-1&&e.el),hm=m=>new Date(Date.UTC(2026,0,1,5)+m*6e4).toUTCString().slice(17,22);
+const segOf=(r,pos,dir)=>{let j=1;while(j<r.cum.length-1&&(dir==1?r.cum[j]<=pos:r.cum[j]<pos))j++;return j};
+function mkTT(r,co){const t=co&&co.tr.find(x=>x.r==r.id),mv=t?M(t).v:160,cap=TY[r.ty][3],dw=TY[r.ty][2]+1,m=r.sp.length,f=[0],b=[];
+ const leg=k=>{let s=0;for(let j=r.sp[k]+1;j<=r.sp[k+1];j++)s+=(r.cum[j]-r.cum[j-1])/(Math.min(mv,cap,r.lm?r.lm[j-1]:200)*.8)*60;return s};
+ for(let k=1;k<m;k++)f[k]=f[k-1]+(k>1?dw:0)+leg(k-1);b[m-1]=0;for(let k=m-2;k>=0;k--)b[k]=b[k+1]+(k<m-2?dw:0)+leg(k);r.tt={f,b,rt:2*(f[m-1]+8)}}
+function ensure(r,co){if(!r.eid){r.eid=[];for(let j=1;j<r.path.length;j++)r.eid[j]=eidx(r.path[j-1],r.path[j])}if(!r.npc&&(!r.tt||!r.tt.f))mkTT(r,co)}
+function ttHTML(r,co){ensure(r,co);const n=Math.max(1,co.tr.filter(t=>t.r==r.id).length),h=Math.max(10,Math.round(r.tt.rt/n/5)*5);
+ return`<div class="mu" style="margin-top:4px">Timetable: every ${h} min, 05:00–01:00 · end to end ${Math.round(r.tt.f[r.sp.length-1])} min<br>${r.sp.map((i,k)=>G.cities[r.path[i]].n+' +'+Math.round(r.tt.f[k])).join(' · ')}</div>`}
+function due(t,r){const k=t.si+t.dir;if(t.sd==null||!r.tt||!r.tt.f)return'–';const s=t.sd+(t.dir==1?r.tt.f[k]:r.tt.b[k]);return hm(s)+(t.dl>=5?` <span class="r">(+${Math.round(t.dl)} min late)</span>`:' (on time)')}
+function netStat(){const v=(G.ev||[]).map(e=>{const x=G.edges[e.edge];return`<div class="${e.type=='speed'?'':'r'}">⚠ ${e.txt}: ${G.cities[x.a].n}–${G.cities[x.b].n} · clears in ~${Math.max(1,Math.round(e.until-G.t))} min</div>`}).join('');return(v||'<span class="g">Normal service</span>')+`<div class="mu">${(G.npc||[]).length} other train(s) on the network</div>`}
+function place(co,t,r,mid){ensure(r,co);t.r=r.id;t.px=0;t.sk=0;t.dl=0;t.dv=.96+Math.random()*.07;t.init=false;const n=co.tr.filter(x=>x.r==r.id).length,m=r.sp.length,h=Math.max(10,Math.round(r.tt.rt/n/5)*5);
+ t.si=mid?Math.floor(Math.random()*(m-1)):0;t.dir=1;t.pos=r.cum[r.sp[t.si]];t.sd=t.si==0?G.t+(n-1)*h:G.t-r.tt.f[t.si];arrive(co,t,r,t.si);t.init=true;t.tm=.5}
+function addT(rid){const co=C(),r=co.ro.find(x=>x.id==rid),all=r.path.every((c,i)=>i==0||eg(c,r.path[i-1]).el),t=co.tr.find(t=>t.r==null&&(M(t).p!='E'||all));if(!t)return toast('No compatible free train');place(co,t,r,true);render()}
+function arrive(co,t,r,si){ensure(r,co);t.si=si;const m=r.sp.length,c=G.cities[r.path[r.sp[si]]],lv=c.lv||1,dw=TY[r.ty][2],off=(d,k)=>d==1?r.tt.f[k]:r.tt.b[k],
+ g=t.px*t.sk*TY[r.ty][1]*F(co)[r.ty],v=g*vat()/(1+vat()),rev=g-v;co.cash+=rev;co.di+=rev;co.vd=(co.vd||0)+v;r.inc+=rev;r.tr=(r.tr||0)+1;t.px=0;
+ if(t.init){t.dl=Math.max(0,G.t-(t.sd+off(t.dir,si)));co.pn=(co.pn||0)+1;if(t.dl<5)co.ot=(co.ot||0)+1;else co.rep=Math.max(0,co.rep-.05)}
+ if(si==0||si==m-1){if(t.init){let ns=t.sd+off(t.dir,si)+8;if(ns%1440>=1200)ns=Math.ceil(ns/1440)*1440+Math.random()*r.tt.rt/2;t.sd=ns}t.dir=si==0?1:-1;t.dep=t.sd}else t.dep=t.sd+off(t.dir,si)+dw+1;
+ const ns2=si+t.dir;t.sk=Math.abs(r.cum[r.sp[ns2]]-r.cum[r.sp[si]]);const take=Math.min(M(t).s,Math.floor(c.w*.5*dem(co,r.ty)*(1+.15*(lv-1))));c.w-=take;t.px=take;r.pax+=take;co.pt=(co.pt||0)+take;
+ let ex=0;if(t.init&&Math.random()<.04){ex=3+Math.random()*12;lg(co,`Passenger incident at ${c.n}: +${Math.round(ex)} min`)}t.st='dwell';t.tm=Math.max(.8,dw-.25*(lv-1)+take/45+Math.random()*1.5+ex)}
+function buildReg(all){const reg={},add=(ei,o)=>(reg[ei]=reg[ei]||[]).push(o);
+ all.forEach(X=>{if(X.st=='dwell')return;const r=X.r,j=segOf(r,X.pos,X.dir),ei=r.eid[j],e=G.edges[ei],l=r.cum[j]-r.cum[j-1],prog=X.pos-r.cum[j-1],inc=r.path[j-1]==e.a;
+  add(ei,{off:inc?prog:l-prog,sd:(X.dir==1)==inc?1:-1,X,rsv:false});const rem=X.dir==1?r.cum[j]-X.pos:X.pos-r.cum[j-1],nj=j+X.dir;
+  if(rem<1.5&&nj>=1&&nj<r.path.length){const e2=G.edges[r.eid[nj]],i2=r.path[nj-1]==e2.a,s2=(X.dir==1)==i2?1:-1;add(r.eid[nj],{off:s2==1?0:e2.km,sd:s2,X,rsv:true})}});
+ (G.ev||[]).forEach(v=>{if(v.type!='speed')add(v.edge,{off:v.off,sd:0,el:v.type=='power',X:null})});return reg}
+function sigLim(reg,X){const r=X.r,j=segOf(r,X.pos,X.dir);let best=1e9,en=-(X.dir==1?X.pos-r.cum[j-1]:r.cum[j]-X.pos);
+ for(let s=j;s>=1&&s<r.path.length&&en<16;s+=X.dir){const ei=r.eid[s],e=G.edges[ei],fwd=(X.dir==1)==(r.path[s-1]==e.a)?1:-1,cur=s==j,prog=cur?-en:0;
+  (reg[ei]||[]).forEach(o=>{if(o.X==X||(o.sd==0&&o.el&&!X.el))return;const al=fwd==1?o.off:e.km-o.off;let eff;
+   if(o.sd==0||o.sd==fwd){if(cur&&al<=prog+.02)return;eff=en+al-1.5}else{if(dblE(e)||cur||(o.rsv&&X.id<o.X.id))return;eff=en-.1}best=Math.min(best,eff)});en+=r.cum[s]-r.cum[s-1]}
+ return best>=1e9?{v:1e9,a:'Clear'}:{v:best<=0?0:60*Math.sqrt(best),a:best>12?'Clear':best>4?'Caution':'Stop'}}
+function events(dt){G.ev=(G.ev||[]).filter(e=>e.until>G.t);G.et=(G.et||60)-dt;if(G.et<=0&&G.edges.length){G.et=90+Math.random()*210;const ei=Math.random()*G.edges.length|0,e=G.edges[ei],k=Math.random(),ty=k<.4?'speed':k<.7?'obstruction':e.el?'power':'speed',
+ tx={speed:['Signal failure','Track maintenance','Speed restriction'][Math.random()*3|0],obstruction:['Obstruction on the line','Trespasser on the track','Animal on the line'][Math.random()*3|0],power:'Overhead line fault'}[ty];
+ G.ev.push({id:uid++,edge:ei,type:ty,txt:tx,off:e.km*(.2+Math.random()*.6),until:G.t+20+Math.random()*100});toast('⚠ '+tx+': '+G.cities[e.a].n+' – '+G.cities[e.b].n)}}
+function npcs(dt){G.npc=G.npc||[];G.nt=(G.nt||30)-dt;if(G.nt>0||G.npc.length>=4||G.edges.length<1)return;G.nt=60+Math.random()*180;const ns=G.cities.map((c,i)=>c.wp?-1:i).filter(i=>i>=0);if(ns.length<2)return;
+ const a=ns[Math.random()*ns.length|0],b=ns[Math.random()*ns.length|0];if(a==b)return;const p=pf(a,b,false);if(!p)return;const cum=[0],lm=[],eid=[];
+ for(let i=1;i<p.length;i++){const ei=eidx(p[i-1],p[i]);eid[i]=ei;cum.push(cum[i-1]+G.edges[ei].km);lm.push(G.edges[ei].lim||200)}const fr=Math.random()<.6;
+ G.npc.push({id:uid++,nm:fr?'Freight':'Other operator',fr,r:{npc:1,path:p,cum,lm,eid,sp:[0,p.length-1]},pos:0,vmax:fr?90:140,v:0})}
+function step(dt){G.t+=dt;const h=(G.t/60+5)%24,pk=(h>=7&&h<9)||(h>=16&&h<19)?1.8:h<5.5?.2:1;
+ G.cities.forEach(c=>{if(!c.wp)c.w=Math.min(c.pop*8*(1+.3*((c.lv||1)-1)),c.w+c.pop*1000*.0035/1440*pk*dt*(G.wx>2?.7:1))});events(dt);npcs(dt);
+ const all=[];G.co.forEach(co=>co.tr.forEach(t=>{const r=co.ro.find(x=>x.id==t.r);if(r){ensure(r,co);all.push({r,pos:t.pos,dir:t.dir,st:t.st,el:M(t).p=='E',id:t.id,ref:t})}}));
+ G.npc.forEach(n=>all.push({r:n.r,pos:n.pos,dir:1,st:'run',el:false,id:n.id,ref:n}));const reg=buildReg(all),mp=new Map(all.map(a=>[a.ref,a])),slow=j=>0;
+ const spd=(r,j)=>G.ev.some(e=>e.type=='speed'&&e.edge==r.eid[j]);
+ G.co.forEach((co,ci)=>co.tr.forEach(t=>{const r=co.ro.find(x=>x.id==t.r);if(!r)return;const m=M(t);
+  if(t.st!='run'){t.tm-=dt;t.v=0;if(t.tm<=0&&(t.st=='brk'||G.t>=(t.dep||0)))t.st='run';return}
+  const tg=r.cum[r.sp[t.si+t.dir]],d=tg-t.pos,ad=Math.abs(d),df=Math.abs(t.pos-r.cum[r.sp[t.si]]),j=segOf(r,t.pos,t.dir);
+  let v=Math.min(m.v,TY[r.ty][3],(r.lm&&r.lm[j-1])||200)*(.55+.45*t.cond/100)*WF[G.wx]*(t.dv||1)*Math.min(1,Math.max(.3,ad/6),Math.max(.3,df/6));if(spd(r,j))v=Math.min(v,40);
+  const sg=sigLim(reg,mp.get(t));t.sig=sg.a;v=Math.min(v,sg.v,(t.v||0)+110*dt+8);t.v=v;
+  const mv=v*dt/60,km=Math.min(mv,ad),cost=km*(m.p=='E'?7:11)+km*(G.mode=='ex'?2.5:0)+dt/60*120;co.cash-=cost;co.de+=cost;t.cond=Math.max(0,t.cond-km*.0008);
+  if(t.cond<45&&Math.random()<(45-t.cond)/45*.0012*km){t.st='brk';t.tm=20+Math.random()*60;co.rep=Math.max(0,co.rep-1);lg(co,m.n+' failed on '+r.nm);if(ci==G.a)toast(m.n+' failed on '+r.nm)}
+  if(mv>=ad){t.pos=tg;arrive(co,t,r,t.si+t.dir)}else t.pos+=Math.sign(d)*mv}));
+ G.npc.forEach(n=>{const j=segOf(n.r,n.pos,1);let v=Math.min(n.vmax,n.r.lm[j-1]||200);if(spd(n.r,j))v=Math.min(v,40);v=Math.min(v,sigLim(reg,mp.get(n)).v,n.v+110*dt+8);n.v=v;n.pos+=v*dt/60});
+ G.npc=G.npc.filter(n=>n.pos<n.r.cum[n.r.cum.length-1]-.01);
+ const dd=Math.floor(G.t/1440);if(dd>G.day){G.day=dd;const rr=Math.random(),mo=new Date(Date.UTC(2026,0,1)+G.t*6e4).getUTCMonth();G.wx=rr<.65?0:rr<.9?([0,1,2,10,11].includes(mo)?2:1):3;
+  G.co.forEach((co,i)=>{let c=0;co.tr.forEach(t=>{c+=M(t).c*110+(t.r?1500:0)});G.edges.forEach(e=>{if(e.o==i)c+=e.km*350*((e.lim||0)>=300?2:1)*(dblE(e)?1.4:1)});co.cash-=c;co.de+=c;dayClose(co,i);co.rep=Math.min(100,co.rep+.4)});G.ps=G.sp||1;G.sp=0;render();autosave();showSum()}}
+function drawX(){const z=cam.z;cx.setTransform(z,0,0,z,cam.x,cam.y);
+ (G.npc||[]).forEach(n=>{const[x,y]=xy(n.r,n.pos),[x2,y2]=xy(n.r,n.pos+.3);cx.save();cx.translate(x,y);cx.rotate(Math.atan2(y2-y,x2-x));cx.fillStyle=n.fr?'#4a4f55':'#8a6d3b';cx.fillRect(-9/z,-3/z,18/z,6/z);cx.restore()});
+ (G.ev||[]).forEach(v=>{const e=G.edges[v.edge],A=G.cities[e.a],B=G.cities[e.b],x=(A.x+B.x)/2,y=(A.y+B.y)/2;cx.fillStyle=v.type=='speed'?'#e08a00':'#c0392b';cx.beginPath();cx.moveTo(x,y-9/z);cx.lineTo(x+8/z,y+6/z);cx.lineTo(x-8/z,y+6/z);cx.fill();cx.fillStyle='#fff';cx.font=`bold ${9/z}px sans-serif`;cx.fillText('!',x-1.5/z,y+4/z)})}
+// ======== v5: signalling, timetables, NPCs, incidents, track editing, train modal, labels ========
+let selC=null,selE=null,ciKey='';G&&0;
+const EV=['Signalling fault','Trespasser on the line','Animal on the line','Passenger taken ill','Door fault','Level-crossing fault','Points failure'];
+const clk=m=>new Date(Date.UTC(2026,0,1,5)+m*6e4).toUTCString().slice(17,22),inGame=()=>G&&$('#game').style.display=='block',FLs=()=>inGame()?G.fl:S.fl;
+function legT(r,m,i0,i1){const a=Math.min(r.sp[i0],r.sp[i1]),b=Math.max(r.sp[i0],r.sp[i1]);let t=0;for(let k=a;k<b;k++)t+=(r.cum[k+1]-r.cum[k])/(Math.min(m.v,TY[r.ty][3],(r.lm&&r.lm[k])||200)*.8)*60;return t*1.35}
+function ttHtml(r){const co=C(),ts=co.tr.filter(t=>t.r==r.id);if(!ts.length)return'';const m=M(ts[0]);let t=0;const rows=[];
+ for(let k=0;k<r.sp.length;k++){rows.push(`<tr><td>${G.cities[r.path[r.sp[k]]].n}</td><td>+${Math.round(t)} min</td></tr>`);if(k<r.sp.length-1)t+=legT(r,m,k,k+1)+TY[r.ty][2]}
+ return`<details><summary>Timetable</summary><table>${rows.join('')}</table><div class="mu">Round trip ≈ ${Math.round(2*t)} min · a train every ≈ ${Math.round(2*t/ts.length)} min (${ts.length} train${ts.length>1?'s':''}). Trains hold at stations until their booked departure.</div></details>`}
+function place(co,t,r,s){s=s||0;t.r=r.id;t.dir=1;t.pos=r.cum[r.sp[s]];t.px=0;t.sk=0;t.lt=null;t.st='dwell';arrive(co,t,r,s);t.tm=Math.random()*4;t.pl=G.t+t.tm}
+function addT(rid){const co=C(),r=co.ro.find(x=>x.id==rid),el=co.tr.filter(t=>t.r==rid).some(t=>M(t).p=='E')||r.path.every((c,i)=>i==0||eg(c,r.path[i-1]).el);
+ const t=co.tr.find(t=>t.r==null&&(M(t).p=='E'||!el&&1)&&(M(t).p!='E'||r.path.every((c,i)=>i==0||eg(c,r.path[i-1]).el)));if(!t)return toast('No compatible free train');place(co,t,r,Math.floor(Math.random()*(r.sp.length-1)));render()}
+function arrive(co,t,r,si){t.si=si;const c=G.cities[r.path[r.sp[si]]],g=t.px*t.sk*TY[r.ty][1]*F(co)[r.ty]*3.5,v=g*vat()/(1+vat()),rev=g-v;co.cash+=rev;co.di+=rev;co.vd=(co.vd||0)+v;r.inc+=rev;r.td=(r.td||0)+rev;r.tr=(r.tr||0)+1;t.px=0;
+ const pa=t.lt!=null?t.pl+t.lt:G.t;if(t.lt!=null){t.dl=Math.max(0,G.t-pa);co.pn=(co.pn||0)+1;if(t.dl<5)co.ot=(co.ot||0)+1;else co.rep=Math.max(0,co.rep-.05)}
+ if(si==0)t.dir=1;else if(si==r.sp.length-1)t.dir=-1;const ns=si+t.dir,lv=c.lv||1,dn=Math.max(.8,TY[r.ty][2]-.25*(lv-1));t.sk=Math.abs(r.cum[r.sp[ns]]-r.cum[r.sp[si]]);
+ const take=Math.min(M(t).s,Math.floor(c.w*.7*dem(co,r.ty)*(1+.15*(lv-1))));c.w-=take;t.px=take;r.pax+=take;co.pt=(co.pt||0)+take;co.dpx=(co.dpx||0)+take;
+ t.lt=legT(r,M(t),si,ns);t.pl=pa+dn;t.st='dwell';t.tm=Math.max(dn*.6+take/45,t.pl-G.t)}
+function sig(o,L){let g=99;for(const u of L){if(u===o)continue;const dx=u.x-o.x,dy=u.y-o.y,d=Math.hypot(dx,dy);if(d<.05||d>4.5)continue;if(u.hx*o.hx+u.hy*o.hy>.3&&(dx*o.hx+dy*o.hy)/d>.7)g=Math.min(g,d)}return g}
+const sfOf=g=>g<1.2?0:g<2.5?.35:g<4.5?.7:1;
+function seg(r,pos){let i=1;while(i<r.cum.length-1&&r.cum[i]<pos)i++;return i}
+function moveT(o,dt,L){const{t,r,co,ci,m}=o;if(t.st!='run'){t.tm-=dt;t.v=0;t.sg='Standing';if(t.tm<=0){t.st='run';t.why=null}return}
+ const tg=r.cum[r.sp[t.si+t.dir]],d=tg-t.pos,ad=Math.abs(d),df=Math.abs(t.pos-r.cum[r.sp[t.si]]),i=seg(r,t.pos),e=eg(r.path[i-1],r.path[i]),ic=e&&e.inc&&e.inc.t>G.t?e.inc:null,sf=sfOf(sig(o,L));
+ t.sg=['Red: held at signal','Yellow','Double yellow','Green'][sf==0?0:sf<.5?1:sf<1?2:3];t.ic=ic?ic.n:null;
+ let v=Math.min(m.v,TY[r.ty][3],(r.lm&&r.lm[i-1])||200)*(.55+.45*t.cond/100)*WF[G.wx]*Math.min(1,Math.max(.3,ad/6),Math.max(.3,df/6))*sf;if(ic)v*=(ic.n=='Overhead line fault'&&m.p=='E')?0:.2;
+ t.v=v;const mv=v*dt/60,km=Math.min(mv,ad),cost=km*(m.p=='E'?7:11)+km*(G.mode=='ex'?2.5:0)+dt/60*120;co.cash-=cost;co.de+=cost;t.cond=Math.max(0,t.cond-km*.0008);
+ const why=t.cond<45&&Math.random()<(45-t.cond)/45*.0012*km?'Technical failure':Math.random()<km*.00022*(G.wx>2?2:1)?EV[Math.random()*EV.length|0]:null;
+ if(why){t.st='brk';t.why=why;t.tm=why=='Technical failure'?15+Math.random()*40:3+Math.random()*12;co.rep=Math.max(0,co.rep-(why=='Technical failure'?1:.15));lg(co,`${m.n}: ${why} near ${G.cities[r.path[i]].wp?G.cities[r.path[i-1]].n:G.cities[r.path[i]].n}`);if(ci==G.a)toast(`${m.n} (${r.nm}): ${why}`)}
+ if(mv>=ad){t.pos=tg;arrive(co,t,r,t.si+t.dir)}else t.pos+=Math.sign(d)*mv}
+function moveN(o,dt,L){const n=o.t,i=seg(n,n.pos),e=eg(n.path[i-1],n.path[i]),ic=e&&e.inc&&e.inc.t>G.t;n.pos+=Math.min(n.v,n.lm[i-1]||200)*WF[G.wx]*sfOf(sig(o,L))*(ic?.2:1)*dt/60}
+function spawnNpc(){const cs=G.cities.map((c,i)=>c.wp?-1:i).filter(i=>i>=0);if(cs.length<2)return;const a=cs[Math.random()*cs.length|0],b=cs[Math.random()*cs.length|0];if(a==b)return;const p=pf(a,b,false);if(!p)return;
+ const cum=[0],lm=[];for(let i=1;i<p.length;i++){const e=eg(p[i-1],p[i]);cum.push(cum[i-1]+e.km);lm.push(e.lim||200)}const fr=Math.random()<.6;G.npc.push({id:uid++,path:p,cum,lm,pos:0,dir:1,v:fr?85:140,k:fr?'Freight train (NPC)':'State regional service (NPC)'})}
+function incident(){const e=G.edges[Math.random()*G.edges.length|0];if(!e||(e.inc&&e.inc.t>G.t))return;const ty=['Signalling failure','Fallen tree on the line','Trespasser on the line','Points failure'];if(e.el)ty.push('Overhead line fault');
+ const n=ty[Math.random()*ty.length|0],A=G.cities[e.a],B=G.cities[e.b];e.inc={n,t:G.t+15+Math.random()*40};lg(C(),`Incident: ${n} near ${A.wp?B.n:A.n}`)}
+function step(dt){G.t+=dt;G.npc=G.npc||[];const h=(G.t/60+5)%24,pk=(h>=7&&h<9)||(h>=16&&h<19)?1.8:h<5.5?.2:1;
+ G.cities.forEach(c=>{if(!c.wp)c.w=Math.min(c.pop*8,c.w+c.pop*1000*.012/1440*pk*dt*(G.wx>2?.7:1))});
+ if(G.npc.length<4&&G.edges.length&&Math.random()<dt/40)spawnNpc();if(G.edges.length&&Math.random()<dt/1800)incident();
+ const L=[];G.co.forEach((co,ci)=>co.tr.forEach(t=>{const r=co.ro.find(x=>x.id==t.r);if(r)L.push({t,r,co,ci,m:M(t)})}));G.npc.forEach(n=>L.push({t:n,r:n,n:1}));
+ L.forEach(o=>{const p=xy(o.r,o.t.pos),q=xy(o.r,o.t.pos+(o.t.dir||1)*.3),hl=Math.hypot(q[0]-p[0],q[1]-p[1])||1;o.x=p[0];o.y=p[1];o.hx=(q[0]-p[0])/hl;o.hy=(q[1]-p[1])/hl});
+ L.forEach(o=>o.n?moveN(o,dt,L):moveT(o,dt,L));G.npc=G.npc.filter(n=>n.pos<n.cum[n.cum.length-1]-.05);G.co.forEach(co=>clampCo(co));
+ const dd=Math.floor(G.t/1440);if(dd>G.day){G.day=dd;const rr=Math.random(),mo=new Date(Date.UTC(2026,0,1)+G.t*6e4).getUTCMonth();G.wx=rr<.65?0:rr<.9?([0,1,2,10,11].includes(mo)?2:1):3;
+  G.co.forEach((co,i)=>{let c=co.loan*.06/365;co.tr.forEach(t=>{c+=M(t).c*110+(t.r?1500:0)});G.edges.forEach(e=>{if(e.o==i)c+=e.km*350*((e.lim||0)>=300?2:1)});co.cash-=c;co.de+=c;dayClose(co,i);co.rep=Math.min(100,co.rep+.4)});render()}}
+// ---- editing ----
+function hitE(x,y){let best=null,bd=(coarse?18:9)/cam.z,bp=null;G.edges.forEach(e=>{const A=G.cities[e.a],B=G.cities[e.b],dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy||1,f=Math.max(.03,Math.min(.97,((x-A.x)*dx+(y-A.y)*dy)/l2)),px=A.x+f*dx,py=A.y+f*dy,d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=e;bp=[px,py,f]}});return best&&{e:best,x:bp[0],y:bp[1],f:bp[2]}}
+function splitEdge(h){const e=h.e,w=G.cities.length,b=e.b,k=e.km;G.cities.push({n:'Waypoint',x:h.x,y:h.y,pop:0,w:0,wp:true});G.edges.push({a:w,b,km:k*(1-h.f),el:e.el,lim:e.lim,o:e.o,inc:e.inc});e.b=w;e.km=k*h.f;
+ G.co.forEach(co=>co.ro.forEach(r=>{for(let i=0;i<r.path.length-1;i++){const a1=r.path[i],a2=r.path[i+1];if(!((a1==e.a&&a2==b)||(a1==b&&a2==e.a)))continue;r.path.splice(i+1,0,w);r.cum.splice(i+1,0,r.cum[i]+(a1==e.a?k*h.f:k*(1-h.f)));r.lm.splice(i,0,r.lm[i]);r.sp=r.sp.map(x=>x>i?x+1:x);i++}}));G.npc=[];return w}
+function dropRoutes(f){G.co.forEach(co=>{co.ro.filter(f).forEach(r=>co.tr.forEach(t=>{if(t.r==r.id)t.r=null}));co.ro=co.ro.filter(r=>!f(r))});G.npc=[]}
+function delC(i){if(!confirm('Delete this '+(G.cities[i].wp?'waypoint':'station')+' and its connected track? Routes using it are removed.'))return;dropRoutes(r=>r.path.includes(i));G.edges=G.edges.filter(e=>e.a!=i&&e.b!=i);G.cities.splice(i,1);
+ G.edges.forEach(e=>{if(e.a>i)e.a--;if(e.b>i)e.b--});G.co.forEach(co=>co.ro.forEach(r=>r.path=r.path.map(c=>c>i?c-1:c)));rt.stops=rt.stops.filter(x=>x!=i).map(x=>x>i?x-1:x);tk=null;selC=null;ciKey='';tinfo();render()}
+function delE(){const e=selE,ok=r=>r.path.some((c,i)=>i&&((c==e.a&&r.path[i-1]==e.b)||(c==e.b&&r.path[i-1]==e.a)));if(!confirm('Delete this track segment? Routes using it are removed.'))return;dropRoutes(ok);G.edges=G.edges.filter(x=>x!=e);selE=null;ciKey='';tinfo();render()}
+function applyC(i){const c=G.cities[i];c.n=$('#en').value||c.n;c.pop=Math.max(1,+$('#ep').value||c.pop);ciKey='';tinfo();render()}
+function upE(k){const e=selE,co=C();co.cx=(co.cx||0)+e.km*(k?2.4e6:.5e6);if(k)e.lim=300;e.el=true;ciKey='';tinfo()}
+const xa=s=>String(s).replace(/"/g,'&quot;'),xb='<button style="float:right;padding:0 6px" onclick="sel=selC=selE=null;ciKey=\'\';tinfo()">✕</button>';
+function tinfo(){const el=$('#ti');if(!G)return;
+ if(sel){const co=G.co.find(c=>c.tr.includes(sel));if(!co){sel=null;el.innerHTML='';return}ciKey='';const t=sel,m=M(t),r=co.ro.find(x=>x.id==t.r);let h=`<div class="card sel"><b>${m.n}</b>${xb}<br><span class="mu">${co.n} · ${m.p=='E'?'electric':'diesel'} · ${m.v} km/h</span>`;
+  if(!r)h+='<br>Not assigned to a route.';else{const ni=r.sp[t.si+t.dir],nx=G.cities[r.path[ni]],d=Math.abs(r.cum[ni]-t.pos),v=t.v||0,run=t.st=='run';
+   h+=`<br>${r.nm} (${TY[r.ty][0]})<br>${t.st=='dwell'?'Boarding at <b>'+G.cities[r.path[r.sp[t.si]]].n+'</b> · departs '+clk(t.pl):t.st=='brk'?'<span class="r">'+(t.why||'Stopped')+'</span>':'Running'}<br>Next stop <b>${nx.n}</b> · ${d.toFixed(1)} km${run&&v>1?' · expected '+clk(G.t+d/v*60):''}<br>Timetable: ${clk(t.pl+(t.st=='dwell'?t.lt:t.lt))} · Delay <b class="${t.dl>5?'r':''}">${Math.round(t.dl||0)} min</b><br>Signal: <b>${t.sg||'Green'}</b>${t.ic?' · <span class="r">'+t.ic+'</span>':''}<br>Speed ${Math.round(v)} km/h · Load ${t.px}/${m.s} · Condition ${t.cond.toFixed(0)}%<br><span class="mu">${r.sp.map((i,k)=>k==t.si+t.dir?`<b style="color:#d98c10">▶${G.cities[r.path[i]].n}</b>`:G.cities[r.path[i]].n).join(' – ')}</span>`}
+  el.innerHTML=h+'</div>';return}
+ if(selC!=null&&G.cities[selC]){const c=G.cities[selC],k='c'+selC+c.n+(c.lv||1);if(k!=ciKey){ciKey=k;el.innerHTML=`<div class="card sel"><b>${c.wp?'Waypoint':'Station'}</b>${xb}${c.wp?'':`<div class="row"><input id="en" value="${xa(c.n)}" style="width:100%"></div><div class="row">Population (k) <input id="ep" type="number" value="${c.pop}" style="width:80px"> Level ${c.lv||1}</div><div class="row">${[['E','Express'],['S','Semi-fast'],['C','Commuter']].map(a=>`<label><input type="checkbox" ${c.sv&&c.sv[a[0]]?'checked':''} onchange="setSv(${selC},'${a[0]}',this.checked)"> ${a[1]}</label>`).join(' ')}</div><div class="row"><button class="p" onclick="applyC(${selC})">Save</button><button onclick="upg(${selC});ciKey='';tinfo()">Upgrade</button>`}<button onclick="delC(${selC})">Delete</button></div></div>`}return}
+ if(selE&&G.edges.includes(selE)){const e=selE,k='e'+G.edges.indexOf(e)+e.el+e.lim;if(k!=ciKey){ciKey=k;el.innerHTML=`<div class="card sel"><b>Track segment</b>${xb}<br>${e.km.toFixed(1)} km · ${e.el?'electrified':'diesel only'} · limit ${e.lim||200} km/h${e.inc&&e.inc.t>G.t?'<br><span class="r">'+e.inc.n+'</span>':''}<div class="row"><button ${e.el?'disabled':''} onclick="upE(0)">Electrify</button><button ${(e.lim||200)>=300?'disabled':''} onclick="upE(1)">High-speed</button><button onclick="delE()">Delete</button></div></div>`}return}
+ if(el.innerHTML){el.innerHTML='';ciKey=''}}
+function render(){render0();const T=[['pan','◎ Select'],['city','● City'],['track','═ Track'],['route','➤ Route']];
+ $('#tb').innerHTML=T.map(t=>`<button class="${tool==t[0]?'on':''}" onclick="tool='${t[0]}';tk=null;render()">${t[1]}</button>`).join('')+`<button class="${G.ht?'on':''}" onclick="toggleT()">${G.ht?'Show trains':'Hide trains'}</button>`+(tool=='city'?'<small class="mu" style="background:#fffe;padding:5px;border-radius:5px">Click the map to found a city, or click a track line to add a station onto it.</small>':'')+(tool=='route'&&rt.stops.length?'<button onclick="rt.stops.pop();render()">Undo stop</button>':'')+(tool=='track'&&tk!=null?'<button class="p" onclick="tk=null;render()">Finish line</button>':'')+(tool=='track'?`<button class="${G.elb?'on':''}" onclick="G.elb=!G.elb;if(!G.elb)G.hs=false;render()">Electrified</button><button class="${G.hs?'on':''}" onclick="G.hs=!G.hs;if(G.hs)G.elb=true;render()">High-speed</button><button class="${G.nc?'on':''}" onclick="G.nc=!G.nc;render()">New cities</button><small class="mu" style="background:#fffe;padding:5px;border-radius:5px">Click any city, waypoint or point on a line to start. Then click the map to add waypoints${G.nc?' (cities)':''}, existing stations to link them, or an existing line to join it. Click the last point again to stop.</small>`:'')}
+function click(x,y){const co=C();let ht=null,hn=null;G.co.forEach(c=>c.tr.forEach(t=>{const r=c.ro.find(q=>q.id==t.r);if(!r||G.ht)return;const[px,py]=xy(r,t.pos);if(Math.hypot(px-x,py-y)<(coarse?24:16)/cam.z)ht=t}));
+ (G.ht?[]:(G.npc||[])).forEach(n=>{const[px,py]=xy(n,n.pos);if(Math.hypot(px-x,py-y)<(coarse?24:16)/cam.z)hn=n});
+ if(ht&&(tool=='pan'||tool=='route')){sel=ht;selC=selE=null;ciKey='';tinfo();return}
+ if(hn&&tool=='pan'){toast(`${hn.k} heading to ${G.cities[hn.path[hn.path.length-1]].n}`);return}
+ const c=hit2(x,y,tool=='route'||tool=='city');
+ if(tool=='pan'){sel=selC=selE=null;ciKey='';if(c>=0)selC=c;else{const h=hitE(x,y);if(h)selE=h.e}tinfo();return}
+ if(tool=='city'&&c<0){if(GEO.out.length?!inGeo(x,y):(x<0||y<0||x>G.W||y>G.H))return toast('Outside '+G.c);const n=prompt('City name');if(!n)return;const pop=+prompt('Population (thousands)',200)||100;co.cx=(co.cx||0)+5e6;G.cities.push({n,x,y,pop,w:0})}
+ else if(tool=='track'){const eh=c<0?hitE(x,y):null;
+  if(tk==null){if(c>=0)tk=c;else if(eh)tk=splitEdge(eh);else toast('Start on a city, waypoint or an existing line')}
+  else{let b=c;if(c<0){if(GEO.out.length&&!inGeo(x,y))return toast('Outside '+G.c);
+    if(eh)b=splitEdge(eh);else if(G.nc){const n=prompt('New city name');if(!n)return;const pop=+prompt('Population (thousands)',200)||100;b=G.cities.length;G.cities.push({n,x,y,pop,w:0});C().cx=(C().cx||0)+5e6}
+    else{b=G.cities.length;G.cities.push({n:'Waypoint',x,y,pop:0,w:0,wp:true})}}
+   if(b==tk)tk=null;else{build(tk,b);tk=b}}}
+ else if(tool=='route'&&c>=0){if(rt.stops[rt.stops.length-1]!=c)rt.stops.push(c);tab='routes'}
+ render()}
+// ---- drawing ----
+function labels(){const z=cam.z,pl=[];cx.setTransform(1,0,0,1,0,0);cx.textBaseline='middle';cx.lineJoin='round';
+ G.cities.map((c,i)=>[c,i]).filter(a=>!a[0].wp).sort((a,b)=>b[0].pop-a[0].pop).forEach(([c,i])=>{const sx=c.x*z+cam.x,sy=c.y*z+cam.y;if(sx<-120||sy<-30||sx>cv.width+120||sy>cv.height+30)return;const R=4+Math.sqrt(c.pop)/12,on=i==selC;
+  if(on){cx.beginPath();cx.arc(sx,sy,R+5,0,7);cx.strokeStyle='#d98c10';cx.lineWidth=2.5;cx.stroke()}
+  cx.font='600 12.5px Segoe UI,Arial,sans-serif';const w=cx.measureText(c.n).width,x0=sx+R+5,r=[x0-2,sy-9,w+4,18];if(!on&&pl.some(q=>r[0]<q[0]+q[2]&&r[0]+r[2]>q[0]&&r[1]<q[1]+q[3]&&r[1]+r[3]>q[1]))return;pl.push(r);
+  cx.lineWidth=3.5;cx.strokeStyle='#f6f7f3';cx.strokeText(c.n,x0,sy);cx.fillStyle='#1b2631';cx.fillText(c.n,x0,sy);
+  if(z>.7){cx.font='10.5px Segoe UI,Arial,sans-serif';cx.fillStyle='#68788a';cx.fillText(svS(c)+(z>1.1?' · '+Math.round(c.w)+' waiting':''),x0,sy+13)}});
+ G.edges.forEach(e=>{if(!(e.inc&&e.inc.t>G.t))return;const A=G.cities[e.a],B=G.cities[e.b];cx.font='18px Segoe UI Symbol,Arial';cx.textAlign='center';cx.fillStyle='#d98c10';cx.fillText('⚠',(A.x+B.x)/2*z+cam.x,(A.y+B.y)/2*z+cam.y-8);cx.textAlign='left'});
+ (G.ht?[]:(G.npc||[])).forEach(n=>{const[x,y]=xy(n,n.pos),[x2,y2]=xy(n,n.pos+.3);cx.save();cx.translate(x*z+cam.x,y*z+cam.y);cx.rotate(Math.atan2(y2-y,x2-x));cx.fillStyle='#7d8791';cx.fillRect(-10,-3,20,6);cx.strokeStyle='#fff';cx.lineWidth=1;cx.strokeRect(-10,-3,20,6);cx.restore()})}
+function draw(){draw0();labels();const h=(G.t/60+5)%24,n=h<5||h>=21?.28:h<6?.16:h>=20?.12:0;if(n){cx.setTransform(1,0,0,1,0,0);cx.fillStyle=`rgba(10,25,60,${n})`;cx.fillRect(0,0,cv.width,cv.height)}}
+// ---- train showcase modal ----
+const NOTE={'Class 220':'Built by Bombardier in 2000–01 as the Voyager for Virgin CrossCountry: a four-car diesel-electric unit with a 125 mph top speed.','Class 43':'The InterCity 125 power car, introduced in 1976. A pair of these with Mark 3 coaches made the HST one of the fastest diesel trains in the world.','Class 390':'Alstom Pendolino tilting EMU introduced in 2002 for the West Coast Main Line, with a 125 mph top speed.','Sm3':'The Finnish Pendolino, introduced in 1995 as the first tilting train in Finland. It runs at up to 220 km/h.','ICE 3':'Distributed-traction high-speed train introduced in 2000. It can run at 300 km/h and operates in several countries.','TGV Duplex':'Double-deck TGV introduced in 1996 to raise capacity on busy corridors without running more trains.','S-103':'The Siemens Velaro E, which can run at 350 km/h, is the fastest train in the Spanish fleet.','X 2000':'Swedish tilting train introduced in 1990, designed to speed up journeys on existing curvy track.','Giruno':'Stadler high-speed unit built for the Gotthard Base Tunnel, in service since 2019 at up to 250 km/h.'};
+const CTX={GB:'British Rail',FI:'VR Finland',DE:'Deutsche Bahn',FR:'SNCF',IT:'Italy railway',ES:'Renfe',NL:'Nederlandse Spoorwegen',CH:'SBB',SE:'Sweden railway',PL:'Poland railway'};
+function trainSVG(m,col,scene){const hs=m.v>=240,lo=/\+/.test(m.n),el=m.p=='E',W=380;const win=(a,b,y)=>{let s='';for(let x=a;x<b;x+=18)s+=`<rect x="${x}" y="${y}" width="11" height="8" rx="2" fill="#d6ebf8"/>`;return s};let b;
+ if(hs)b=`<path d="M8 90V80Q18 58 70 54H360V90Z" fill="${col}"/><path d="M8 80Q18 58 70 54H86L60 78Z" fill="#1b2631" opacity=".55"/>${win(100,350,62)}<rect x="8" y="78" width="352" height="4" fill="#fff" opacity=".7"/>`;
+ else if(lo)b=`<path d="M10 90V62Q10 54 22 54H110V90Z" fill="${col}"/><rect x="22" y="60" width="26" height="12" rx="2" fill="#d6ebf8"/><rect x="116" y="56" width="244" height="34" rx="4" fill="#dfe5ea"/><rect x="116" y="78" width="244" height="5" fill="${col}"/>${win(126,352,63)}`;
+ else b=`<path d="M10 90V64Q10 54 24 54H360V90Z" fill="${col}"/>${win(28,350,62)}<rect x="10" y="78" width="350" height="4" fill="#fff" opacity=".6"/>`;
+ const pan=el?`<path d="M${lo?60:200} 54l10-16h26l10 16" stroke="#222" fill="none" stroke-width="2"/><line x1="0" y1="36" x2="${W}" y2="36" stroke="#444" stroke-width="1"/>`:'';
+ const wh=[40,100,280,340].map(x=>`<circle cx="${x}" cy="94" r="6" fill="#222"/>`).join('');
+ return`<svg viewBox="0 0 ${W} 120" width="100%" style="display:block">${scene?`<rect width="${W}" height="120" fill="#cfe5f3"/><g style="animation:hills 9s linear infinite"><path d="M0 100Q60 56 120 100T240 100T360 100T480 100T600 100T720 100V120H0Z" fill="#a8c99a"/></g>`:''}<g style="animation:sway .5s ease-in-out infinite alternate">${pan}${b}${wh}</g><line x1="0" y1="101" x2="${W}" y2="101" stroke="#4a545e" stroke-width="3"/><line x1="0" y1="106" x2="${W}" y2="106" stroke="#7c6247" stroke-width="5" stroke-dasharray="8 10" style="animation:mv .4s linear infinite"/></svg>`}
+function closeM(){$('#md').classList.remove('on')}
+function mAdd(i){if(inGame())buy(i);else{S.buy[i]=(S.buy[i]||0)+1;stpR()}$('#mcn').textContent=cnt(i)}
+const cnt=i=>inGame()?C().tr.filter(t=>t.m==i).length:(S.buy[i]||0);
+function trainModal(i){const m=FLs()[i],k=fk(inGame()?G.c:S.c),col=inGame()?C().col:S.col||'#0f3d6e',nm=m.n.split(' +')[0].replace(/\(.*?\)/,'').trim(),n0=Object.keys(NOTE).find(x=>m.n.includes(x));
+ const use=m.v>=240?'high-speed intercity corridors':m.v>=190?'express and semi-fast intercity routes':m.v>=140?'semi-fast and regional services':'commuter and local stopping services',per=(v,x)=>`<div class="mu" style="margin-top:8px">${v}</div><div class="bar"><i style="--w:${Math.min(100,x)}%"></i></div>`;
+ $('#mdc').innerHTML=`<div class="hero" id="hero" data-m="${xa(m.n)}">${trainSVG(m,col,true)}</div><div class="mdb"><div><h2 style="margin:0">${m.n}</h2><div class="mu">${m.p=='E'?'Electric':'Diesel'} · ${m.s} seats · ${m.v} km/h</div>${per('Top speed '+m.v+' km/h',m.v/3.5)}${per('Capacity '+m.s+' seats',m.s/9)}${per('Running cost €'+(m.p=='E'?7:11)+' per km',(m.p=='E'?7:11)*7)}${per('Purchase price €'+m.c+'M',m.c*2.5)}
+ <div class="row" style="margin-top:16px"><button class="p" onclick="mAdd(${i})">Add to fleet</button><span class="mu">Owned: <b id="mcn">${cnt(i)}</b></span><button onclick="closeM()">Close</button></div></div>
+ <div><h4>History</h4><p id="hist">${n0?NOTE[n0]:'Loading history…'}</p><h4>Operations</h4><p>Best used on ${use}. ${m.p=='E'?'Needs electrified track, so it is cheaper to run per km and accelerates quickly.':'Runs on any track, including non-electrified lines, but costs more per km and is slower to accelerate.'} A full load is about ${m.s} passengers per trip.</p>
+ <h4>Limitations</h4><p>${m.p=='E'?'Cannot enter diesel-only lines. ':''}Speed is capped by the line limit and by service type (commuter 120, semi-fast 160 km/h)${m.v>=200?', so its top speed is only used on fast express lines':''}. ${m.s<200?'Low seat count limits revenue on busy routes. ':''}Wear raises breakdown risk until overhauled.</p></div></div>`;
+ $('#md').classList.add('on');
+ loadPhoto(m,k,col,n0,nm)}
+addEventListener('keydown',e=>{if(e.key=='Escape')closeM()});
+// ======== v6 ========
+function addT(rid){const co=C(),r=co.ro.find(x=>x.id==rid),elec=r.path.every((c,i)=>i==0||eg(c,r.path[i-1]).el),fr=co.tr.filter(t=>t.r==null);
+ if(!fr.length)return toast('No free trains. Buy another in the Fleet tab.');const cur=co.tr.find(t=>t.r==rid),ok=fr.filter(t=>M(t).p!='E'||elec),t=(cur&&ok.find(x=>x.m==cur.m))||ok[0];
+ if(!t)return toast('Your free trains are electric but this route has non-electrified track.');place(co,t,r,Math.floor(Math.random()*(r.sp.length-1)));render()}
+function hud(){const co=C();$('#cashv').textContent=money(co.cash);const p=Math.max(0,co.di-co.de);$('#dpv').textContent=money(p);$('#dpv').className=p<0?'r':'g';$('#txv').textContent=money(co.tt||0);
+ const d=new Date(Date.UTC(2026,0,1,5)+G.t*6e4);$('#dtv').textContent=d.toUTCString().slice(5,22)+' · '+['Paused','1×','4×','15×'][G.sp]+' · '+WX[G.wx||0]}
+function drawTrain(x,y,a,m,col,sel,brk){const hs=m.v>=240,lo=/\+/.test(m.n),L=Math.min(44,15+m.s/38)*(!hs&&!lo&&m.v<150?.85:1),h=hs?6:7.5;cx.save();cx.translate(x,y);cx.rotate(a);cx.lineJoin='round';
+ cx.fillStyle=brk?'#c0392b':col;cx.strokeStyle=sel?'#000':'#fff';cx.lineWidth=sel?2.4:1.3;cx.beginPath();
+ if(hs){cx.moveTo(-L/2,-h/2);cx.lineTo(L/2-11,-h/2);cx.lineTo(L/2+6,0);cx.lineTo(L/2-11,h/2);cx.lineTo(-L/2,h/2)}
+ else if(lo){cx.rect(-L/2,-h/2,L-9,h);cx.moveTo(L/2-9,-h/2-.5);cx.lineTo(L/2,-h/2-.5);cx.lineTo(L/2+2,0);cx.lineTo(L/2,h/2+.5);cx.lineTo(L/2-9,h/2+.5)}
+ else{cx.moveTo(-L/2,-h/2);cx.lineTo(L/2-3,-h/2);cx.quadraticCurveTo(L/2+2,-h/2,L/2+2,0);cx.quadraticCurveTo(L/2+2,h/2,L/2-3,h/2);cx.lineTo(-L/2,h/2)}
+ cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#ffffffd0';const e=lo?L/2-12:L/2-(hs?13:6);for(let i=-L/2+3;i<e;i+=5)cx.fillRect(i,-1.2,3,2.4);
+ if(lo){cx.fillStyle='#0008';cx.fillRect(L/2-8,-h/2,8,h)}cx.restore()}
+function drawTrains(){if(G.ht)return;const z=cam.z;G.co.forEach(co=>co.tr.forEach(t=>{const r=co.ro.find(x=>x.id==t.r);if(!r)return;const[x,y]=xy(r,t.pos),[x2,y2]=xy(r,t.pos+(t.dir||1)*.3);drawTrain(x*z+cam.x,y*z+cam.y,Math.atan2(y2-y,x2-x),M(t),co.col,t==sel,t.st=='brk')}))}
+function draw(){draw0();cx.setTransform(1,0,0,1,0,0);drawTrains();labels();const h=(G.t/60+5)%24,n=h<5||h>=21?.28:h<6?.16:h>=20?.12:0;if(n){cx.setTransform(1,0,0,1,0,0);cx.fillStyle=`rgba(10,25,60,${n})`;cx.fillRect(0,0,cv.width,cv.height)}}
+function snap(co,pre,tax){const rt2=co.ro.map(r=>({n:r.nm,ty:r.ty,t:r.td||0,k:co.tr.filter(t=>t.r==r.id).length}));
+ return{day:Math.floor(G.t/1440),date:new Date(Date.UTC(2026,0,1,5)+(G.t-1)*6e4).toUTCString().slice(5,16),rev:co.di,cost:co.de,pre,tax,dtx:co.dtx,res:co.lp,pax:co.dpx||0,n:co.tr.length,idle:co.tr.filter(t=>t.r==null).length,cond:co.tr.length?co.tr.reduce((a,t)=>a+t.cond,0)/co.tr.length:0,rts:rt2,vat:co.vd||0}}
+function showSum(){const co=C(),s=co.sm;if(!s)return;sfx('day');const k=(l,v,c)=>kp2(l,v,c),pun=co.pn?Math.round(100*(co.ot||0)/co.pn)+'%':'–',km=G.edges.reduce((a,e)=>a+e.km,0);
+ $('#mdc').innerHTML=`<div style="padding:22px 26px"><h2 style="margin:0">Day ${s.day} complete</h2><div class="mu">${co.n} · ${s.date} · ${G.c}</div>
+ <div class="kg" style="grid-template-columns:repeat(4,1fr);margin:14px 0">${k('Balance',money(co.cash),co.cash<0?'r':'')}${k('Profit today',money(s.res),s.res<0?'r':'g')}${k('Passengers today',s.pax.toLocaleString())}${k('Punctuality',pun)}${k('Taxes paid',money(s.dtx))}${k('Total taxes',money(co.tt||0))}${k('Capital invested',money(co.cx||0))}${k('Reputation',co.rep.toFixed(0)+'/100')}</div>
+ <div class="mdb" style="padding:0"><div><h4>Profit and loss</h4><table><tr><td>Revenue (net of VAT)</td><td>${money(s.rev)}</td></tr><tr><td>Operating costs</td><td>${money(s.cost)}</td></tr><tr><td>Before tax</td><td>${money(s.pre)}</td></tr><tr><td>Corporation tax</td><td>${money(s.tax)}</td></tr><tr><td>VAT remitted + payroll tax</td><td>${money(s.dtx-s.tax)}</td></tr>${s.sub?`<tr><td>Public-service subsidy (covers losses)</td><td>${money(s.sub)}</td></tr>`:''}<tr><td><b>Result after tax</b></td><td class="${s.res<0?'r':'g'}"><b>${money(s.res)}</b></td></tr></table>
+ <h4>Fleet and network</h4><table><tr><td>Trains (in service / idle)</td><td>${s.n-s.idle} / ${s.idle}</td></tr><tr><td>Average condition</td><td>${s.cond.toFixed(0)}%</td></tr><tr><td>Routes</td><td>${co.ro.length}</td></tr><tr><td>Stations</td><td>${G.cities.filter(c=>!c.wp).length}</td></tr><tr><td>Track</td><td>${km.toFixed(0)} km</td></tr><tr><td>Weather</td><td>${WX[G.wx]}</td></tr><tr><td>Total passengers</td><td>${(co.pt||0).toLocaleString()}</td></tr></table></div>
+ <div><h4>Routes today</h4>${s.rts.length?`<table>${s.rts.map(r=>`<tr><td>${r.n}<br><span class="mu">${TY[r.ty][0]} · ${r.k} train(s)</span></td><td>${money(r.t)}</td></tr>`).join('')}</table>`:'<p class="mu">No routes yet.</p>'}<h4>Events</h4>${(co.lg||[]).slice(0,6).map(x=>`<div class="mu">${x}</div>`).join('')||'<div class="mu">Quiet day.</div>'}
+ ${G.co.length>1?'<h4>Companies</h4><table>'+G.co.map(c=>`<tr><td>${c.n}</td><td>${money(c.cash)}</td></tr>`).join('')+'</table>':''}</div></div></div>
+ <div class="row" style="padding:0 26px 22px"><button class="p" onclick="resumeG()">Play ▶</button><button onclick="closeM()">Stay paused</button></div>`;$('#md').classList.add('on')}
+function resumeG(){closeM();G.sp=G.ps||1;render()}
+function svList(){const el=$('#sv');if(!el)return;const raw=localStorage.getItem('railempire');if(!raw){el.innerHTML='';return}
+ try{const d=JSON.parse(raw).G,co=d.co[0];el.innerHTML=`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>Saved game</b><br><span class="mu">${co.n} · ${d.c} · day ${Math.floor(d.t/1440)+1} · balance ${money(co.cash)}</span></div><button class="p" onclick="load()">Load</button><button onclick="if(confirm('Delete the saved game?')){localStorage.removeItem('railempire');svList()}">Delete</button></div>`}catch(e){el.innerHTML=''}}
+// ======== v7: mobile, pointers, tutorial ========
+const coarse=matchMedia('(pointer:coarse)').matches,mob=()=>innerWidth<=820,DPR=Math.min(2.5,devicePixelRatio||1);
+{const st=cx.setTransform.bind(cx);cx.setTransform=(a,b,c,d,e,f)=>st(a*DPR,b*DPR,c*DPR,d*DPR,e*DPR,f*DPR)}
+function resizeCv(){cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}
+function fit(){resizeCv();const w=innerWidth,h=innerHeight*(mob()?.54:1),top=58;cam.z=Math.min(w/(G.W+80),(h-top)/(G.H+60));cam.x=(w-G.W*cam.z)/2;cam.y=top+((h-top)-G.H*cam.z)/2}
+function zoomAt(px,py,f){const nz=Math.min(14,Math.max(.04,cam.z*f)),f2=nz/cam.z;cam.x=px-(px-cam.x)*f2;cam.y=py-(py-cam.y)*f2;cam.z=nz}
+function zoomBy(f){zoomAt(innerWidth/2,innerHeight/2,f)}
+const ptrs=new Map();let g0=null,tapT=0,mvd=0;
+const pinch=()=>{const p=[...ptrs.values()];return{d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])||1,x:(p[0][0]+p[1][0])/2,y:(p[0][1]+p[1][1])/2}};
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size==1){tapT=Date.now();mvd=0;g0=null}else{mvd=99;g0=ptrs.size==2?pinch():null}};
+cv.onpointermove=e=>{const pr=ptrs.get(e.pointerId);if(!pr)return;const dx=e.clientX-pr[0],dy=e.clientY-pr[1];ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size==1){mvd+=Math.abs(dx)+Math.abs(dy);cam.x+=dx;cam.y+=dy}else if(ptrs.size==2&&g0){const n=pinch(),nz=Math.min(14,Math.max(.04,cam.z*n.d/g0.d)),f2=nz/cam.z;cam.x=n.x-(g0.x-cam.x)*f2;cam.y=n.y-(g0.y-cam.y)*f2;cam.z=nz;g0=n}};
+const pup=e=>{const had=ptrs.delete(e.pointerId);if(!had)return;g0=null;if(ptrs.size==0&&e.type=='pointerup'&&mvd<(coarse?12:5)&&Date.now()-tapT<700&&G)click((e.clientX-cam.x)/cam.z,(e.clientY-cam.y)/cam.z)};
+cv.onpointerup=pup;cv.onpointercancel=pup;cv.onwheel=e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:1/1.15)};
+function togglePn(){$('#pn').classList.toggle('hide')}
+function autosave(){try{localStorage.setItem('railempire',JSON.stringify({G,uid}))}catch(e){}}
+// ---- tutorial ----
+const TUT=[
+{ph:'m',t:'Welcome to Rail Empire Europe',b:'Run trains that earn more from tickets than they cost to operate. Funding is unlimited, so you only need to build smart services. This quick guide shows how to become profitable fast. Bankruptcy is impossible: if a day ends in a loss, a public-service subsidy covers it, so your balance never drops. Tap Play to begin.',ok:()=>$('#cty').classList.contains('on')},
+{ph:'m',t:'1. Choose a country',b:'Pick any European country. Almost every country has its own national fleet. Ten also have a ready-made rail map.',ok:()=>$('#stp').classList.contains('on')},
+{ph:'m',t:'2. Name your company and buy trains',b:'Tap a train name for photos, history and limits, then use + to buy. Start with 2 to 4 trains: a fast intercity train for long routes and a regional one for short hops. Electric trains are cheap to run but need electrified track. Diesel trains run anywhere.',ok:()=>$('#mm').classList.contains('on')},
+{ph:'m',t:'3. Choose a map',b:'"Existing railway" is the easiest start: real cities and lines are ready. "Create my own map" lets you place cities and lay track yourself.',ok:()=>inGame()},
+{ph:'g',t:'4. Get around the map',b:'Drag to pan. Pinch or scroll to zoom. Tap a city to rename, edit or delete it, and tap a train to see its next stop, speed and delay.'},
+{ph:'g',only:'cu',t:'5. Found cities',b:'Select City, then tap inside the country to place one, or tap a track line to add a station onto it. Name it, set its population and tick which services stop there.',hl:'#tb button:nth-child(2)',ok:()=>G.cities.filter(c=>!c.wp).length>=2},
+{ph:'g',only:'cu',t:'6. Lay track',b:'Select Track, tap a city, then tap the map to drop waypoints or tap another city. You can start from any city, waypoint or existing line. Tap Finish line to stop. Keep Electrified on for electric trains.',hl:'#tb button:nth-child(3)',ok:()=>G.edges.length>0},
+{ph:'g',t:'Select the Route tool',b:'Tap Route in the toolbar.',hl:'#tb button:nth-child(4)',ok:()=>tool=='route'},
+{ph:'g',t:'Tap your stops',b:'Tap two or more big cities in order. Populous cities 150 to 500 km apart pay best. Express trains stop only where you tap. If trains cover the stations, tap Hide trains.',ok:()=>rt.stops.length>=2},
+{ph:'g',t:'Create the route',b:'In the Routes tab choose Express, Semi-fast or Commuter, pick a free train, then tap Create route.',ok:()=>C().ro.length>0},
+{ph:'g',t:'Watch it run',b:'Use the 4× or 15× speed buttons. Tap a moving train for its info. Trains follow a timetable, obey signals and can be delayed by incidents. After 24 game hours the game pauses with a daily report.'},
+{ph:'g',t:'Add more trains',b:'In the Routes tab tap Add train, or choose a specific train from the list beside it. More trains mean more frequent service and more income. Buy more in the Fleet tab.',ok:()=>C().tr.filter(t=>t.r!=null).length>=2},
+{ph:'g',t:'Boost your profit',b:'• You cannot go bankrupt, so experiment freely.\n• Connect your biggest cities first.\n• Express on long links, commuter on short ones.\n• Upgrade busy stations in Stations.\n• Tune ticket prices in Finance.\n• Overhaul worn trains before they fail.\n• Add high-speed track between major cities.'},
+{ph:'g',t:'You are ready',b:'Save from the top bar any time. The game also autosaves every day. Tap ? to replay this guide. Good luck building your empire!'}];
+let tut={on:false,i:0,pend:false},tutHl=null;const tutL=()=>TUT.filter(s=>s.ph=='m'||!s.only||(G&&G.mode==s.only)),firstG=()=>tutL().findIndex(s=>s.ph=='g');
+function tutOpen(i){tut.on=true;tut.pend=false;tut.i=i==null?(inGame()?firstG():0):i;tutR()}
+function tutR(){const el=$('#tut'),L=tutL(),s=L[tut.i];if(tutHl){tutHl.classList.remove('pulse');tutHl=null}if(!tut.on||!s){el.style.display='none';return}
+ el.className=s.ph=='m'?'tm':'tg';el.style.display='block';el.innerHTML=`<div class="mu">Step ${tut.i+1} of ${L.length}</div><h3>${s.t}</h3><p>${s.b}</p><div class="row"><button onclick="tutGo(-1)" ${tut.i?'':'disabled'}>Back</button><button class="p" onclick="tutGo(1)">${tut.i==L.length-1?'Finish':'Next'}</button><button onclick="tutSkip()" style="margin-left:auto">Skip tutorial</button></div>`;tutPulse(s)}
+function tutPulse(s){if(s.hl){const e=document.querySelector(s.hl);if(e&&!e.classList.contains('pulse')){e.classList.add('pulse');tutHl=e}}}
+function tutGo(d){const L=tutL();tut.i+=d;if(tut.i>=L.length){localStorage.setItem('tutdone','1');tut.on=false}else if(tut.i>=0&&L[tut.i].ph=='g'&&!inGame()){tut.on=false;tut.pend=true}tutR()}
+function tutSkip(){localStorage.setItem('tutdone','1');tut.on=false;tut.pend=false;tutR()}
+setInterval(()=>{if(tut.pend&&inGame()){tut.pend=false;tut.on=true;tut.i=firstG();tutR();return}if(!tut.on)return;const L=tutL();let s=L[tut.i];if(!s)return;
+ if(inGame()&&s.ph=='m'){tut.i=firstG();tutR();return}
+ if(s.ok&&(s.ph=='m'||inGame())&&s.ok()){tut.i++;tutR();return}tutPulse(s)},600);
+if(!localStorage.getItem('tutdone'))tutOpen(0);
+// ======== v8: no bankruptcy ========
+function clampCo(co){const f=co.cf||0;if(co.cash<f){const d=f-co.cash;co.dsb=(co.dsb||0)+d;co.sub=(co.sub||0)+d;co.cash=f}}
+function dayClose(co,i){dayClose0(co,i);clampCo(co);co.lp=co.cash-(co.cf||0);if(co.sm){co.sm.res=co.lp;co.sm.sub=co.dsb||0}if(co.h&&co.h.length)co.h[co.h.length-1].p=co.lp;
+ if(co.dsb)lg(co,'Public-service subsidy covered '+money(co.dsb)+' of losses');co.cf=co.cash;co.dsb=0}
+// ======== v9: national fleets for the remaining countries ========
+Object.assign(FL,{
+AT:"Railjet (Taurus + Viaggio coaches)|E|230|408|22;Railjet Xpress (Vectron)|E|230|420|24;ÖBB 1144 + coaches|E|160|400|8;Cityjet Desiro ML (4746)|E|140|250|9;Talent 4024|E|140|190|5;Talent 4124|E|140|200|5;Cityjet eco (4748)|E|140|230|10;Westbahn KISS|E|200|500|20;Desiro Classic 5022|D|120|120|3",
+BE:"AM08 Desiro|E|160|300|9;AM96 Break|E|160|280|7;AM80 Break|E|160|220|4;MS08 Desiro|E|160|270|8;HLE 18 + I11 coaches|E|200|550|11;HLE 13 + M6 coaches|E|160|600|10;M7 double-deck + HLE 18|E|200|650|12;Thalys PBKA|E|300|377|30;Class 41 diesel railcar|D|120|140|3",
+BG:"BDZ Class 46 + coaches|E|130|350|6;BDZ Class 44 + coaches|E|120|350|5;BDZ Class 61 + coaches|D|120|300|4;Desiro Classic (BDZ)|D|120|150|4",
+HR:"HŽ 1141 + coaches|E|160|350|6;HŽ 1142 + coaches|E|160|350|6;HŽ 7123 (Končar tilting EMU)|E|160|200|10;HŽ 7022 (Končar EMU)|E|160|260|8;HŽ 7021 (Končar EMU)|E|160|260|8;HŽ 2044 diesel + coaches|D|120|300|3;HŽ 7122 (Končar DMU)|D|120|150|4",
+CZ:"Pendolino 680|E|230|315|28;Class 380 + coaches|E|200|400|12;InterPanter 661|E|160|220|9;RegioPanter 650|E|160|240|9;CityElefant 471|E|120|380|9;Class 362 + coaches|E|140|400|6;Class 163 + coaches|E|120|400|5;RegioShark 844|D|120|150|4;Class 750 + coaches|D|120|350|5;Class 810 Brotan|D|80|70|1",
+DK:"IC3 (MF)|D|180|188|6;IC4 (MG)|D|200|202|8;DSB EA + coaches|E|180|400|9;DSB EB (Vectron) + coaches|E|180|400|10;Øresundståg X31K|E|180|340|12;S-tog Class SE|E|120|200|6;S-tog Class SA|E|120|200|6",
+EE:"Stadler FLIRT EMU (Elron)|E|160|300|9;Stadler FLIRT DMU (Elron)|D|160|250|9;ER2 (legacy EMU)|E|130|250|1;M62 + coaches|D|100|300|2",
+GR:"ETR 470 Pendolino|E|200|480|20;Siemens Desiro Classic (Hellenic Train)|D|120|150|4;Class 220 + coaches|D|160|350|5;Class 520 EMU|E|120|200|3",
+HU:"MÁV 480 + IC+ coaches|E|200|420|12;MÁV 431 Taurus + coaches|E|160|400|9;Stadler KISS (MÁV)|E|160|500|15;Stadler FLIRT (MÁV)|E|160|250|9;MÁV 415 Kandó|E|120|300|3;Desiro DMU (MÁV 6342)|D|120|150|4;Bzmot 117 railbus|D|90|80|1",
+IE:"ICR 22000|D|160|200|8;ICR 29000|D|160|200|8;Class 201 + Enterprise coaches|D|160|450|9;Class 071 + coaches|D|120|400|5;Class 2600 railcar|D|120|120|3;DART 8100|E|100|300|8;DART 8500|E|100|300|9",
+LV:"Stadler FLIRT EMU (Pasažieru vilciens)|E|160|300|9;Stadler FLIRT DMU|D|160|250|9;ER2 EMU|E|130|250|1;DR1A railcar|D|120|120|2;2M62 + coaches|D|100|300|2;2TE116 + coaches|D|100|300|3",
+LT:"Stadler FLIRT DMU (LTG Link)|D|160|250|9;Stadler FLIRT EMU (LTG Link)|E|160|300|9;ER9 EMU|E|130|250|2;M62 + coaches|D|100|300|2;TEP70BS + coaches|D|160|350|5",
+LU:"CFL 3000 (TRAXX) + double-deck|E|160|500|10;Stadler KISS (CFL 2300)|E|160|500|15;CFL 2200 EMU|E|160|300|9;CFL 2000 EMU|E|160|300|7",
+MD:"TEP70 + coaches|D|160|350|5;2M62 + coaches|D|100|300|2;DR1B DMU|D|120|120|2",
+ME:"JŽ 441 + coaches|E|140|350|5;JŽ 461 + coaches|E|160|350|5;JŽ 661 diesel + coaches|D|120|300|3;Series 412 EMU|E|120|250|4;Series 711 DMU|D|120|120|3",
+MK:"Series 441 + coaches|E|120|350|5;Series 661 + coaches|D|120|300|3;Series 711 DMU|D|120|120|3;Series 411 EMU|E|120|200|3",
+NO:"BM73 (Class 73)|E|210|250|18;BM72 Signatur (Class 72)|E|210|250|18;Flytoget Class 71|E|210|168|15;El 18 + coaches|E|200|400|9;BM69 (Class 69)|E|160|250|5;Class 93 diesel railcar|D|140|120|4;Di 4 + coaches|D|120|300|4",
+PT:"Alfa Pendular (CP 4000)|E|220|300|22;CP 5600 + Intercidades coaches|E|220|400|10;CP 3400 EMU|E|120|300|5;CP 2300 EMU|E|120|300|5;CP 2600 EMU|E|120|320|5;CP 592 railcar|D|120|120|3",
+RO:"Class 40 EA + coaches|E|160|350|6;Class 47 EA + coaches|E|140|350|6;Class 60 EA + coaches|E|120|350|5;Class 60 LDE + coaches|D|120|300|4;Desiro Classic (CFR)|D|120|150|4;Coradia Stream (CFR)|E|160|250|10",
+RU:"Sapsan (Velaro RUS)|E|250|600|40;Strizh (Talgo)|E|250|360|30;EP20 + coaches|E|200|450|12;EP2K + coaches|E|160|450|9;ChS200 + coaches|E|200|450|10;ChS7 + coaches|E|160|450|7;ES1 Lastochka|E|160|350|10;ED4M|E|130|300|3;EG2Tv Ivolga|E|120|300|7;TEP70 + coaches|D|160|450|6",
+RS:"Stadler Soko (Series 413)|E|200|250|15;Series 461 + coaches|E|160|350|5;Series 441 + coaches|E|140|350|5;Series 412 EMU|E|120|200|4;Series 711 DMU|D|120|120|3;Series 661 + coaches|D|120|300|4",
+SK:"ZSSK Class 350 + coaches|E|160|380|8;ZSSK Class 361 + double-deck|E|160|500|9;ZSSK Class 560 RegioPanter|E|160|220|9;ZSSK Class 840 DMU|D|120|150|4",
+SI:"SŽ 312 (Stadler EMU)|E|160|300|9;SŽ 313 (Stadler KISS)|E|160|500|15;SŽ 541 + coaches|E|140|350|6;SŽ 342|E|120|300|4;SŽ 715 DMU|D|120|120|3",
+UA:"Intercity+ HRCS2 (Hyundai Rotem)|E|160|350|25;ChS7 + coaches|E|160|450|7;ChS8 + coaches|E|160|450|7;ChS4 + coaches|E|140|450|6;VL80 + coaches|E|120|450|5;TEP70 + coaches|D|160|450|6;EPL2T|E|120|300|6;ER9 EMU|E|130|250|2",
+BY:"Stadler FLIRT EMU (BCh)|E|160|300|9;Stadler FLIRT DMU (BCh)|D|160|250|9;ER9 EMU|E|130|250|2;ChS4 + coaches|E|140|450|6;TEP70 + coaches|D|160|450|6;M62 + coaches|D|100|300|2",
+AL:"Class T669 + coaches|D|80|250|1;ALn 668 DMU|D|100|120|1.5",
+BA:"Series 441 + coaches|E|120|350|5;Series 412 EMU|E|120|200|4;Series 711 DMU|D|120|120|3;Series 661 + coaches|D|120|300|3",
+XK:"Series 661 + coaches|D|100|300|3;Series 711 DMU|D|100|120|3"});
+var KF={'Austria':'AT','Liechtenstein':'AT','Belgium':'BE','Bulgaria':'BG','Croatia':'HR','Czechia':'CZ','Denmark':'DK','Estonia':'EE','Greece':'GR','Hungary':'HU','Ireland':'IE','Latvia':'LV','Lithuania':'LT','Luxembourg':'LU','Moldova':'MD','Montenegro':'ME','North Macedonia':'MK','Norway':'NO','Portugal':'PT','Romania':'RO','Russia (European part)':'RU','Serbia':'RS','Slovakia':'SK','Slovenia':'SI','Ukraine':'UA','Belarus':'BY','Albania':'AL','Bosnia and Herzegovina':'BA','Kosovo':'XK','Monaco':'FR','Vatican City':'IT','San Marino':'IT'};
+function fk(c){return K[c]||(KF&&KF[c])}
+Object.assign(CTX,{AT:'ÖBB Austrian Federal Railways',BE:'NMBS SNCB Belgium',BG:'BDZ Bulgaria',HR:'HŽ Croatia',CZ:'České dráhy',DK:'DSB Denmark',EE:'Elron Estonia',GR:'Hellenic Train',HU:'MÁV Hungary',IE:'Iarnród Éireann',LV:'Latvia railway',LT:'Lithuanian Railways',LU:'CFL Luxembourg',NO:'Norwegian State Railways',PT:'Comboios de Portugal',RO:'CFR Călători Romania',RU:'Russian Railways',RS:'Serbia railways',SK:'ZSSK Slovakia',SI:'Slovenian Railways',UA:'Ukrzaliznytsia',BY:'Belarusian Railway',MD:'Moldova railway',ME:'Montenegro railway',MK:'North Macedonia railway',AL:'Albania railway',BA:'Bosnia railway',XK:'Kosovo railway'});
+$('#cty').querySelector&&0;
+function fc(){const q=$('#cq').value.toLowerCase();$('#cl2').innerHTML=BB.filter(b=>b[0].toLowerCase().includes(q)).map(([n])=>`<button onclick="pickC('${n}')"><b>${n}</b><span>${K[n]?'National fleet and real network':fk(n)?'National fleet, custom map':'Generic fleet, custom map'}</span></button>`).join('')}fc();
+// ======== v10: save slots, saved-games page, pick a train for a route ========
+const PK={};
+const slots=()=>{try{return JSON.parse(localStorage.getItem('railempire_slots')||'{}')}catch(e){return{}}};
+function migrate(){const a=slots();if(Object.keys(a).length)return a;const raw=localStorage.getItem('railempire');if(!raw)return a;try{const d=JSON.parse(raw).G,co=d.co[0];d.sid=d.sid||'legacy';a[d.sid]={id:d.sid,name:co.n,c:d.c,day:Math.floor(d.t/1440)+1,bal:co.cash,ts:Date.now(),d:JSON.stringify({G:d,uid:JSON.parse(raw).uid})};localStorage.setItem('railempire_slots',JSON.stringify(a))}catch(e){}return a}
+function saveSlot(quiet){if(!G)return;G.sid=G.sid||('s'+Date.now());const all=slots(),co=G.co[0];
+ all[G.sid]={id:G.sid,name:co.n,c:G.c,day:Math.floor(G.t/1440)+1,bal:co.cash,ts:Date.now(),d:JSON.stringify({G,uid})};
+ try{localStorage.setItem('railempire_slots',JSON.stringify(all));localStorage.setItem('railempire',all[G.sid].d);if(!quiet)toast('Game saved. Find it under Saved games on the start page.')}catch(e){if(!quiet)toast('Could not save: browser storage is full')}svRefresh()}
+function save(){saveSlot(false)}
+function autosave(){saveSlot(true)}
+function loadSlot(id){const sl=migrate()[id];if(!sl)return;const d=JSON.parse(sl.d);G=d.G;G.sid=id;fixCities();uid=d.uid;S.c=G.c;fit();initGeo();$('#game').style.display='block';document.querySelectorAll('.scr').forEach(e=>e.classList.remove('on'));render()}
+function load(){const a=Object.values(migrate()).sort((x,y)=>y.ts-x.ts);if(a.length)loadSlot(a[0].id)}
+function delSlot(id){if(!confirm('Delete this saved game?'))return;const a=slots();delete a[id];localStorage.setItem('railempire_slots',JSON.stringify(a));if(!Object.keys(a).length)localStorage.removeItem('railempire');sgShow();svRefresh()}
+function sgShow(){const a=Object.values(migrate()).sort((x,y)=>y.ts-x.ts);
+ $('#sg').innerHTML=`<h2>Saved games</h2>${a.length?a.map(s=>`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff"><div style="flex:1;min-width:180px"><b>${xa(s.name)}</b><br><span class="mu">${s.c} · day ${s.day} · balance ${money(s.bal)}<br>${new Date(s.ts).toLocaleString()}</span></div><button class="p" onclick="loadSlot('${s.id}')">Load</button><button onclick="delSlot('${s.id}')">Delete</button></div>`).join(''):'<p class="mu">No saved games yet. Press Save in the top bar while playing.</p>'}<div class="row"><button onclick="show('menu')">Back</button></div>`;show('sg')}
+function svRefresh(){const n=Object.keys(migrate()).length,c=$('#cont'),b=$('#sgb');if(c)c.style.display=n?'':'none';if(b)b.textContent=n?'Saved games ('+n+')':'Saved games';svList()}
+function svList(){const el=$('#sv');if(!el)return;const a=Object.values(migrate()).sort((x,y)=>y.ts-x.ts);if(!a.length){el.innerHTML='';return}const s=a[0];
+ el.innerHTML=`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>Latest save</b><br><span class="mu">${xa(s.name)} · ${s.c} · day ${s.day} · balance ${money(s.bal)}</span></div><button class="p" onclick="loadSlot('${s.id}')">Load</button><button onclick="sgShow()">All saves (${a.length})</button></div>`}
+addEventListener('pagehide',()=>{if(G)autosave()});
+function addT(rid){const co=C(),r=co.ro.find(x=>x.id==rid),el=$('#at'+rid),v=(el&&el.value)||PK[rid]||'',elec=r.path.every((c,i)=>i==0||eg(c,r.path[i-1]).el);let t;
+ if(v){t=co.tr.find(x=>x.id==+v);if(!t)return toast('Train not found');if(t.r==rid)return toast('That train is already on this route');if(M(t).p=='E'&&!elec)return toast('That electric train cannot run on this route’s non-electrified track')}
+ else{const fr=co.tr.filter(t=>t.r==null);if(!fr.length)return toast('No free trains. Buy another in the Fleet tab, or pick one from the list.');const cur=co.tr.find(t=>t.r==rid),ok=fr.filter(t=>M(t).p!='E'||elec);t=(cur&&ok.find(x=>x.m==cur.m))||ok[0];if(!t)return toast('Your free trains are electric but this route has non-electrified track.')}
+ place(co,t,r,Math.floor(Math.random()*(r.sp.length-1)));PK[rid]='';render();toast(M(t).n+' added to '+r.nm)}
+svRefresh();
+// ---- version (v1.00 = first release; every update adds 0.01) ----
+const VERSION='1.17';setInterval(()=>document.body.classList.toggle('ing',!!inGame()),400);
+// ======== v11: verified train photos, menu trains ========
+const BADT=/logo|station|interior|map\b|diagram|plan\b|\bcab\b|depot|signal|tunnel|bridge|building|bahnhof|\bgare\b|stazione|museum|ticket|\bseats?\b|\bsign\b|timetable|drawing|vector|coat of arms|flag|headquarters|office|platform|poster|stamp|\bmodel\b|toy|lego|cartoon|icon|symbol|badge|emblem|plaque|panel|diesel engine|bogie|pantograph|wheel/i;
+const STOPW=new Set(['class','series','emu','dmu','railcar','coaches','coach','the','and','ic','intercity','express','regio','electric','diesel','unit','train','set','double-deck','legacy','railbus']);
+const toks=n=>n.replace(/\(.*?\)/g,' ').split(/[\s+\/]+/).filter(w=>w.length>1&&!STOPW.has(w.toLowerCase())).map(w=>w.toLowerCase());
+const wre=t=>new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)','i');
+const PH={},PHS={l:[],i:0};
+const jf=u=>fetch(u).then(r=>r.json());
+async function cands(nm,ctx,bonus){const T=toks(nm);if(!T.length)return[];const base='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url|mime&iiurlwidth=900&gsrsearch=';
+ const rs=await Promise.all([`${nm} filetype:bitmap`,`${nm} ${ctx} filetype:bitmap`].map(q=>jf(base+encodeURIComponent(q)).catch(()=>null))),seen=new Set(),out=[];
+ rs.forEach(d=>d&&d.query&&Object.values(d.query.pages).sort((a,b)=>a.index-b.index).forEach(p=>{if(seen.has(p.title))return;seen.add(p.title);const ii=p.imageinfo&&p.imageinfo[0];if(!ii||ii.mime!='image/jpeg'||!ii.thumburl)return;
+  const t=p.title.replace(/^File:/,'');if(BADT.test(t))return;const main=T.filter(x=>wre(x).test(t)).length;if(!main)return;if(T.length>1&&main<2&&T.some(x=>/\d/.test(x))&&!T.filter(x=>/\d/.test(x)).every(x=>wre(x).test(t)))return;
+  out.push({u:ii.thumburl,t:t.replace(/\.[a-z]+$/i,''),s:main*3+bonus.filter(x=>wre(x).test(t)).length})}));
+ return out.sort((a,b)=>b.s-a.s).slice(0,8)}
+async function histTxt(nm){const T=toks(nm);const d=await jf(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(nm+' train')}&prop=extracts&exintro=1&explaintext=1&exsentences=4`);if(!d.query)return null;
+ const p=Object.values(d.query.pages).sort((a,b)=>a.index-b.index).find(p=>T.some(x=>wre(x).test(p.title))&&/locomotive|multiple unit|trainset|railcar|rolling stock|electric train|diesel train|high-speed train|\bclass\b/i.test(p.extract||'')&&!/is a (state-owned |private |national )?(railway|rail|train) (company|operator)/i.test(p.extract||''));return p||null}
+function phShow(){const h=$('#hero');if(!h)return;const c=PHS.l[PHS.i];if(!c)return;h.innerHTML=`<img src="${c.u}" alt="${xa(c.t)}" onerror="phNext()"><div class="phc">${xa(c.t)} · Wikimedia Commons</div>${PHS.l.length>1?'<button class="phb" onclick="phNext()">Next photo ▸</button>':''}`}
+function phNext(){if(PHS.l.length<2){const h=$('#hero');if(h&&PHS.fb)h.innerHTML=PHS.fb;return}PHS.i=(PHS.i+1)%PHS.l.length;phShow()}
+async function loadPhoto(m,k,col,n0,nm){const hero=$('#hero'),ctx=CTX[k]||'',par=(m.n.match(/\((.*?)\)/)||[,''])[1],bonus=toks(par+' '+ctx);const key=nm+'|'+ctx;
+ try{const c=PH[key]||(PH[key]=await cands(nm,ctx,bonus));if($('#hero')&&$('#hero').dataset.m==m.n&&c.length){PHS.l=c;PHS.i=0;PHS.fb=$('#hero').innerHTML;phShow()}}catch(e){}
+ try{const p=await histTxt(nm);if(!$('#hist'))return;const tx=p?(p.extract||'').replace(/</g,'&lt;')+' <span class="mu">(Wikipedia: '+p.title.replace(/</g,'&lt;')+')</span>':'';$('#hist').innerHTML=(n0?NOTE[n0]+' ':'')+(tx||(n0?'':'No detailed history found for this model.'))}catch(e){if($('#hist')&&!n0)$('#hist').textContent='History needs an internet connection to load.'}}
+function playGo(){show('cty');svList()}
+// ---- hide trains option ----
+function toggleT(){G.ht=!G.ht;if(G.ht){sel=null;tinfo()}render();toast(G.ht?'Trains hidden. They still run in the background.':'Trains shown')}
+addEventListener('keydown',e=>{if(G&&inGame()&&e.target.tagName!='INPUT'&&(e.key=='h'||e.key=='H'))toggleT()});
+// ======== v12: sound, updates, hover info, station services ========
+// --- sound (synthesised with Web Audio, no files needed) ---
+let AC=null,MUTE=localStorage.getItem('re_mute')=='1';
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC}
+function tone(f,d,ty,v,t0,f2){const a=ac();if(!a||MUTE)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function noiseB(d,v){const a=ac();if(!a||MUTE)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=2200;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
+function sfx(k){if(MUTE)return;try{if(k=='click'){tone(1500,.035,'square',.025,0,700);noiseB(.025,.05)}else if(k=='ok'){tone(660,.12,'sine',.06);tone(880,.2,'sine',.06,.1)}else if(k=='err'){tone(240,.2,'sawtooth',.04,0,150)}else if(k=='build'){tone(150,.14,'triangle',.1,0,70);noiseB(.06,.07)}else if(k=='day'){[523,659,784,1047].forEach((f,i)=>tone(f,.3,'sine',.06,i*.13))}else if(k=='horn'){tone(311,.45,'sawtooth',.03);tone(392,.45,'sawtooth',.03)}}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('button,select,summary,a'))sfx('click')},true);
+function toggleMute(){MUTE=!MUTE;localStorage.setItem('re_mute',MUTE?'1':'0');const b=$('#mb');if(b)b.textContent=MUTE?'🔇':'🔊';if(!MUTE)sfx('click')}
+{const b=$('#mb');if(b)b.textContent=MUTE?'🔇':'🔊'}
+function toast(m){if(/^(Outside|No |Need|Cannot|Not |Pick|Buy|Your free|That |Train not|Nothing|Start on|There is|Enter|Cities|.* is not served|.* cannot)/.test(m))sfx('err');else if(/created|added|Saved|saved|built|Invested|loaded|Electrified|upgraded/i.test(m))sfx('ok');toast0(m)}
+// --- version / update check ---
+let UPDATE_URL=localStorage.getItem('re_url')||'';let LATEST=VERSION,NEWHTML=null;const vnum=v=>parseFloat(v)||0;
+function vnote(m){let n=$('#vn');if(!n){n=document.createElement('div');n.id='vn';document.body.appendChild(n)}n.textContent=m;n.style.display='block';clearTimeout(n.h);n.h=setTimeout(()=>n.style.display='none',5000)}
+function verUi(){const old=vnum(LATEST)>vnum(VERSION);$('#ver').innerHTML=`v${VERSION}${old?` · <span class="vo">outdated (latest v${LATEST})</span>`:''} <button id="vup" onclick="doUpdate()" title="Update to the latest version">Update</button><button id="vurl" onclick="setUrl()" title="Set the update link">⚙</button>`}
+function verChk(){try{const seen=localStorage.getItem('re_latest');if(seen&&vnum(seen)>vnum(LATEST))LATEST=seen;if(vnum(VERSION)>vnum(seen))localStorage.setItem('re_latest',VERSION)}catch(e){}verUi();
+ if(UPDATE_URL)fetch(UPDATE_URL,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([\d.]+)'/);if(m&&vnum(m[1])>vnum(LATEST)){LATEST=m[1];NEWHTML=t;try{localStorage.setItem('re_latest',LATEST)}catch(e){}}verUi()}).catch(()=>{})}
+function doUpdate(){if(vnum(LATEST)<=vnum(VERSION))return vnote(`You can't update: you already have the latest version (v${VERSION}).`);
+ if(!NEWHTML){if(UPDATE_URL)return fetch(UPDATE_URL,{cache:'no-store'}).then(r=>r.text()).then(t=>{NEWHTML=t;doUpdate()}).catch(()=>vnote('Could not download the update. Check your connection.'));return vnote(`Version v${LATEST} exists. Open the latest rail-empire-europe.html file to update.`)}
+ try{if(G)autosave();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([NEWHTML],{type:'text/html'}));a.download='rail-empire-europe.html';a.click()}catch(e){}
+ document.open();document.write(NEWHTML);document.close()}
+// --- hover tooltip on trains ---
+{const tt=document.createElement('div');tt.id='tt';document.body.appendChild(tt);
+ cv.addEventListener('pointermove',e=>{if(!G||G.ht||e.pointerType=='touch'||ptrs.size){tt.style.display='none';return}const x=(e.clientX-cam.x)/cam.z,y=(e.clientY-cam.y)/cam.z;let f=null;
+  G.co.forEach(co=>co.tr.forEach(t=>{const r=co.ro.find(q=>q.id==t.r);if(!r)return;const[px,py]=xy(r,t.pos);if(Math.hypot(px-x,py-y)<14/cam.z)f={t,r,co}}));
+  if(!f){tt.style.display='none';return}const{t,r,co}=f,m=M(t),nx=G.cities[r.path[r.sp[Math.max(0,Math.min(r.sp.length-1,t.si+t.dir))]]];
+  tt.innerHTML=`<b>${m.n}</b><br>${co.n} · ${r.nm}<br>${TY[r.ty][0]} · ${Math.round(t.v||0)} km/h<br>Next: ${nx.n} · Load ${t.px}/${m.s}${t.dl>4?`<br><span style="color:#ffb4aa">Delay ${Math.round(t.dl)} min</span>`:''}${t.st=='brk'?'<br><span style="color:#ffb4aa">'+(t.why||'Stopped')+'</span>':''}`;
+  tt.style.display='block';tt.style.left=Math.min(innerWidth-190,e.clientX+14)+'px';tt.style.top=Math.min(innerHeight-110,e.clientY+14)+'px'});
+ cv.addEventListener('pointerleave',()=>tt.style.display='none')}
+// --- station services ---
+const defSv=pop=>({E:pop>=150,S:pop>=60,C:true}),svS=c=>c.sv?['E','S','C'].filter(k=>c.sv[k]).join('·')||'no services':'';
+function fixCities(){G.cities.forEach(c=>{if(!c.wp&&!c.sv)c.sv=defSv(c.pop)})}
+function recalcRoute(co,r){const L=r.path.length,sp=[];r.path.forEach((c,i)=>{const q=G.cities[c];if(i==0||i==L-1||(!q.wp&&q.sv&&q.sv[r.ty]))sp.push(i)});if(sp.join()==r.sp.join())return;r.sp=sp;
+ co.tr.forEach(t=>{if(t.r!=r.id)return;let k=0,b=1e9;sp.forEach((n,j)=>{const d=Math.abs(r.cum[n]-t.pos);if(d<b){b=d;k=j}});t.pos=r.cum[sp[k]];t.dir=k==0?1:k==sp.length-1?-1:(t.dir||1);t.px=0;t.sk=0;t.lt=null;t.pl=G.t;arrive(co,t,r,k);t.tm=.5})}
+function recalcAt(i){G.co.forEach(co=>co.ro.filter(r=>r.path.includes(i)).forEach(r=>recalcRoute(co,r)))}
+function setSv(i,k,v){const c=G.cities[i];c.sv=c.sv||defSv(c.pop);c.sv[k]=v;recalcAt(i);render()}
+let CDCB=null;
+function cityDialog(title,def,cb){CDCB=cb;$('#mdc').innerHTML=`<div style="padding:22px 26px"><h2 style="margin:0 0 4px">${title}</h2><p class="mu">Tick the services that stop here. Unticked services run through without stopping.</p>
+ <div class="row"><input id="cdn" placeholder="City name" value="${xa(def.n||'')}" style="width:100%"></div><div class="row">Population (thousands) <input id="cdp" type="number" min="1" value="${def.pop}" style="width:100px"></div>
+ <div class="row" style="gap:16px"><label><input type="checkbox" id="cde" ${def.sv.E?'checked':''}> Express</label><label><input type="checkbox" id="cds" ${def.sv.S?'checked':''}> Semi-fast</label><label><input type="checkbox" id="cdc" ${def.sv.C?'checked':''}> Commuter</label></div>
+ <div class="row"><button class="p" onclick="cdOk()">Create</button><button onclick="closeM()">Cancel</button></div></div>`;$('#md').classList.add('on');setTimeout(()=>{const e=$('#cdn');e&&e.focus&&e.focus()},80)}
+function cdOk(){const n=$('#cdn').value.trim();if(!n)return toast('Enter a city name');const cb=CDCB;closeM();cb({n,pop:Math.max(1,+$('#cdp').value||100),sv:{E:$('#cde').checked,S:$('#cds').checked,C:$('#cdc').checked}})}
+function mkRoute(){const co=C(),t=co.tr.find(x=>x.id==+$('#rtn').value),st=rt.stops;if(!t)return toast('Buy or free a train first');if(st.length<2)return toast('Pick at least 2 cities');
+ const bi=st.findIndex(i=>!(G.cities[i].sv&&G.cities[i].sv[rt.ty]));if(bi>=0)return toast(`${G.cities[st[bi]].n} is not served by ${TY[rt.ty][0]} services. Tick it in the station settings.`);
+ const el=M(t).p=='E',path=[st[0]];for(let i=1;i<st.length;i++){const s=pf(st[i-1],st[i],el);if(!s)return toast(el?'No electrified track between those cities for an electric train':'Cities are not connected by track');path.push(...s.slice(1))}
+ const cum=[0],lm=[];for(let i=1;i<path.length;i++){const e=eg(path[i-1],path[i]);cum.push(cum[i-1]+e.km);lm.push(e.lim||200)}
+ const sp=[];path.forEach((c,i)=>{const q=G.cities[c];if(i==0||i==path.length-1||(!q.wp&&q.sv&&q.sv[rt.ty]))sp.push(i)});
+ const r={id:uid++,ty:rt.ty,path,cum,lm,sp,len:cum[cum.length-1],inc:0,pax:0,nm:($('#rn')&&$('#rn').value)||TY[rt.ty][0].split(' ')[0]+' '+G.cities[path[0]].n+'–'+G.cities[path[path.length-1]].n};
+ co.ro.push(r);place(co,t,r);rt.stops=[];tab='routes';render();toast('Route created')}
+function click(x,y){const co=C();let ht=null,hn=null;G.co.forEach(c=>c.tr.forEach(t=>{const r=c.ro.find(q=>q.id==t.r);if(!r||G.ht)return;const[px,py]=xy(r,t.pos);if(Math.hypot(px-x,py-y)<(coarse?24:16)/cam.z)ht=t}));
+ (G.ht?[]:(G.npc||[])).forEach(n=>{const[px,py]=xy(n,n.pos);if(Math.hypot(px-x,py-y)<(coarse?24:16)/cam.z)hn=n});
+ if(ht&&(tool=='pan'||tool=='route')){sel=ht;selC=selE=null;ciKey='';sfx('horn');tinfo();return}
+ if(hn&&tool=='pan'){toast(`${hn.k} heading to ${G.cities[hn.path[hn.path.length-1]].n}`);return}
+ const c=hit2(x,y,tool=='route'||tool=='city');
+ if(tool=='pan'){sel=selC=selE=null;ciKey='';if(c>=0)selC=c;else{const h=hitE(x,y);if(h)selE=h.e}tinfo();return}
+ if(tool=='city'){if(c>=0)return toast('There is already a station here');if(GEO.out.length?!inGeo(x,y):(x<0||y<0||x>G.W||y>G.H))return toast('Outside '+G.c);const h=hitE(x,y);
+  cityDialog(h?'Add a station on this line':'Found a city',{pop:200,sv:defSv(200)},d=>{let i;if(h){i=splitEdge(h);const q=G.cities[i];delete q.wp;q.n=d.n;q.pop=d.pop;q.sv=d.sv;q.w=0}else{i=G.cities.length;G.cities.push({n:d.n,x,y,pop:d.pop,w:0,sv:d.sv})}co.cx=(co.cx||0)+5e6;recalcAt(i);sfx('build');toast(d.n+' created');render()});return}
+ if(tool=='track'){const eh=c<0?hitE(x,y):null;
+  if(tk==null){if(c>=0)tk=c;else if(eh)tk=splitEdge(eh);else toast('Start on a city, waypoint or an existing line')}
+  else{const go=b=>{if(b==tk)tk=null;else{build(tk,b);tk=b;sfx('build')}render()};
+   if(c>=0)go(c);else{if(GEO.out.length&&!inGeo(x,y))return toast('Outside '+G.c);
+    if(eh)go(splitEdge(eh));
+    else if(G.nc){cityDialog('New city on the line',{pop:200,sv:defSv(200)},d=>{const b=G.cities.length;G.cities.push({n:d.n,x,y,pop:d.pop,w:0,sv:d.sv});co.cx=(co.cx||0)+5e6;go(b)});return}
+    else{const b=G.cities.length;G.cities.push({n:'Waypoint',x,y,pop:0,w:0,wp:true});go(b)}}}}
+ else if(tool=='route'&&c>=0){if(rt.stops[rt.stops.length-1]!=c)rt.stops.push(c);tab='routes'}
+ render()}
+// ======== v1.17: delete whole track segments with a city, update-link setting ========
+function rmNode(i){dropRoutes(r=>r.path.includes(i));G.edges=G.edges.filter(e=>e.a!=i&&e.b!=i);G.cities.splice(i,1);G.edges.forEach(e=>{if(e.a>i)e.a--;if(e.b>i)e.b--});G.co.forEach(co=>co.ro.forEach(r=>r.path=r.path.map(c=>c>i?c-1:c)));rt.stops=rt.stops.filter(x=>x!=i).map(x=>x>i?x-1:x);tk=null}
+function pruneWp(){let k;while((k=G.cities.findIndex((c,j)=>c.wp&&G.edges.filter(e=>e.a==j||e.b==j).length<=1))>=0)rmNode(k)}
+function delC(i){if(!confirm('Delete this '+(G.cities[i].wp?'waypoint':'station')+' and the track leading to it? Routes using it are removed.'))return;rmNode(i);pruneWp();selC=null;selE=null;ciKey='';tinfo();render()}
+function delE(){const e=selE,ok=r=>r.path.some((c,i)=>i&&((c==e.a&&r.path[i-1]==e.b)||(c==e.b&&r.path[i-1]==e.a)));if(!confirm('Delete this track segment? Routes using it are removed.'))return;dropRoutes(ok);G.edges=G.edges.filter(x=>x!=e);pruneWp();selE=null;ciKey='';tinfo();render()}
+function setUrl(){const u=prompt('Paste the link (URL) of the latest game file. It must be the direct link to the .html file, for example a GitHub "raw" link. Leave empty to turn update checking off.',UPDATE_URL);if(u===null)return;UPDATE_URL=u.trim();try{localStorage.setItem('re_url',UPDATE_URL)}catch(e){}NEWHTML=null;LATEST=VERSION;verChk();vnote(UPDATE_URL?'Update link saved. Checking for updates...':'Update link removed.')}
+// Version policy: small fix +0.01, small feature or several fixes +0.02 to +0.03, big feature +0.05 to +0.10.
+verChk();
+</script></body></html>
