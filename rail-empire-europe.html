@@ -286,7 +286,7 @@ function draw0(){const z=cam.z;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#bcd7e
  const hl=sel&&G.co.flatMap(c=>c.ro).find(r=>r.id==sel.r);cx.lineCap='round';
  G.co.forEach(co=>co.ro.forEach(r=>{cx.beginPath();r.path.forEach((c,i)=>{const q=G.cities[c];i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y)});cx.strokeStyle=r==hl?'#ffb000b0':co.col+'40';cx.lineWidth=(r==hl?14:9)/z;cx.stroke()}));
  cx.lineCap='butt';G.edges.forEach(e=>{const A=G.cities[e.a],B=G.cities[e.b];cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.strokeStyle=(e.lim||200)>=300?'#c0392b':e.el?'#1f6fb5':'#6b5b4b';cx.lineWidth=5/z;cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=1.8/z;cx.setLineDash([5/z,5/z]);cx.stroke();cx.setLineDash([])});
- G.cities.forEach((c,i)=>{const on=rt.stops.includes(i)||tk==i;if(c.wp){cx.fillStyle=on?'#e08a00':'#44525f';cx.fillRect(c.x-3/z,c.y-3/z,6/z,6/z);return}
+ G.cities.forEach((c,i)=>{const on=rt.stops.includes(i)||tk==i;if(c.wp){if(c.g&&!on&&i!=selC)return;cx.fillStyle=on?'#e08a00':'#44525f';cx.fillRect(c.x-3/z,c.y-3/z,6/z,6/z);return}
   const R=(4+Math.sqrt(c.pop)/12)/z;cx.beginPath();cx.arc(c.x,c.y,R,0,7);cx.fillStyle=on?'#ffb000':'#fff';cx.fill();cx.strokeStyle='#1c2733';cx.lineWidth=2/z;cx.stroke();
   });
  G.co.forEach(co=>co.tr.forEach(t=>{const r=co.ro.find(x=>x.id==t.r);if(!r)return;const[x,y]=xy(r,t.pos),[x2,y2]=xy(r,t.pos+(t.dir||1)*.3);cx.save();cx.translate(x,y);cx.rotate(Math.atan2(y2-y,x2-x));
@@ -303,7 +303,7 @@ function topoDec(t){const[sx,sy]=t.transform.scale,[tx,ty]=t.transform.translate
  return g=>g.type=='Polygon'?g.arcs.map(ring):g.type=='MultiPolygon'?g.arcs.flatMap(p=>p.map(ring)):[]}
 function initGeo(){const key=K[G.c],b=G.b;const out=OUT[key]?[OUT[key].split(';').map(s=>{const[a,c]=s.split(',').map(Number);return[(a-b[0])*111.3*G.k,(b[3]-c)*111.2]})]:[];
  GEO={out,nb:[],lk:[],pC:mkPath(out.length?out:[[[0,0],[G.W,0],[G.W,G.H],[0,G.H]]]),pN:new Path2D(),pL:new Path2D()};loadGeo()}
-async function loadGeo(){try{if(!GC){toast('Loading real map data…');const[a,l]=await Promise.all([fj(GU),fj(LU)]);if(!a)throw 0;GC={a,l}}buildGeo();toast('Map data loaded')}catch(e){toast('Offline: showing simplified outline (open with internet for real map)')}}
+async function loadGeo(){try{if(!GC){toast('Loading real map data…');const[a,l]=await Promise.all([fj(GU),fj(LU)]);if(!a)throw 0;GC={a,l}}buildGeo();toast('Map data loaded');routeNet()}catch(e){toast('Offline: showing simplified outline (open with internet for real map)');routeNet()}}
 function buildGeo(){if(!G)return;const t=GC.a,b=G.b,P=(lo,la)=>[(lo-b[0])*111.3*G.k,(b[3]-la)*111.2],ex=.6,sz=Math.max(G.W,G.H),
  nm={'Bosnia and Herzegovina':'Bosnia and Herz.','Russia (European part)':'Russia','Vatican City':'Vatican'}[G.c]||G.c,
  near=r=>r.some(p=>p[0]>b[0]-ex&&p[0]<b[2]+ex&&p[1]>b[1]-ex&&p[1]<b[3]+ex),
@@ -651,7 +651,7 @@ function addT(rid){const co=C(),r=co.ro.find(x=>x.id==rid),el=$('#at'+rid),v=(el
  place(co,t,r,Math.floor(Math.random()*(r.sp.length-1)));PK[rid]='';render();toast(M(t).n+' added to '+r.nm)}
 svRefresh();
 // ---- version (v1.00 = first release; every update adds 0.01) ----
-const VERSION='1.22';setInterval(()=>document.body.classList.toggle('ing',!!inGame()),400);
+const VERSION='1.27';setInterval(()=>document.body.classList.toggle('ing',!!inGame()),400);
 // ======== v11: verified train photos, menu trains ========
 const BADT=/logo|station|interior|map\b|diagram|plan\b|\bcab\b|depot|signal|tunnel|bridge|building|bahnhof|\bgare\b|stazione|museum|ticket|\bseats?\b|\bsign\b|timetable|drawing|vector|coat of arms|flag|headquarters|office|platform|poster|stamp|\bmodel\b|toy|lego|cartoon|icon|symbol|badge|emblem|plaque|panel|diesel engine|bogie|pantograph|wheel/i;
 const STOPW=new Set(['class','series','emu','dmu','railcar','coaches','coach','the','and','ic','intercity','express','regio','electric','diesel','unit','train','set','double-deck','legacy','railbus']);
@@ -761,4 +761,27 @@ let RFX=[];
 function routeFix(bad){sfx('err');const ty=rt.ty,nm=TY[ty][0];RFX=bad;
  $('#mdc').innerHTML=`<div style="padding:22px 26px"><h2 style="margin:0 0 6px">${bad.length} station${bad.length>1?'s are':' is'} not served by ${nm}</h2><p class="mu">${nm} services are not allowed to stop at:</p><ul style="margin:6px 0 14px;padding-left:20px;line-height:1.7">${bad.map(i=>`<li><b>${xa(G.cities[i].n)}</b></li>`).join('')}</ul><div class="row"><button class="p" onclick="routeFixGo()">Allow ${nm} at ${bad.length>1?'all of them':'it'} and create the route</button><button onclick="closeM()">Cancel</button></div></div>`;$('#md').classList.add('on')}
 function routeFixGo(){const ty=rt.ty;RFX.forEach(i=>{const c=G.cities[i];c.sv=c.sv||defSv(c.pop);c.sv[ty]=true});closeM();mkRoute()}
+// ======== v1.27: existing railways follow the land (no more lines over the sea) ========
+function landGrid(){const sz=Math.max(G.W,G.H),cs=Math.max(1.5,sz/360),w=Math.ceil(G.W/cs)+2,h=Math.ceil(G.H/cs)+2,oc=document.createElement('canvas');oc.width=w;oc.height=h;const c=oc.getContext('2d');c.setTransform(1/cs,0,0,1/cs,0,0);c.fillStyle='#000';c.fill(GEO.pC,'evenodd');
+ const d=c.getImageData(0,0,w,h).data,m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=d[i*4+3]>127?1:0;return gridFrom(cs,w,h,m)}
+function gridFrom(cs,w,h,m){const e=new Uint8Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(m[i]&&m[i-1]&&m[i+1]&&m[i-w]&&m[i+w]&&m[i-w-1]&&m[i-w+1]&&m[i+w-1]&&m[i+w+1])e[i]=1}return{cs,w,h,m,e}}
+function los(g,grid,x0,y0,x1,y1,tol){const L=Math.hypot(x1-x0,y1-y0),n=Math.ceil(L/(g.cs*.5));for(let k=0;k<=n;k++){const t=k/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(tol&&(k*L/n<tol||L-k*L/n<tol))continue;const ix=Math.floor(x/g.cs),iy=Math.floor(y/g.cs);if(ix<0||iy<0||ix>=g.w||iy>=g.h||!grid[iy*g.w+ix])return false}return true}
+function snapCell(g,grid,x,y){const cx0=Math.floor(x/g.cs),cy0=Math.floor(y/g.cs);let best=-1,bd=1e9;for(let r=0;r<=40&&best<0;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!=r)continue;const nx=cx0+dx,ny=cy0+dy;if(nx<0||ny<0||nx>=g.w||ny>=g.h||!grid[ny*g.w+nx])continue;const d=dx*dx+dy*dy;if(d<bd){bd=d;best=ny*g.w+nx}}return best}
+function astar(g,grid,s,t){const{w,h}=g,N=w*h,gs=new Float32Array(N).fill(1e9),pr=new Int32Array(N).fill(-1),cl=new Uint8Array(N),hp=[],tx=t%w,ty=(t/w)|0;
+ const H=i=>{const dx=Math.abs(i%w-tx),dy=Math.abs((i/w|0)-ty);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
+ const push=(f,i)=>{hp.push([f,i]);let k=hp.length-1;while(k>0){const p=(k-1)>>1;if(hp[p][0]<=hp[k][0])break;[hp[p],hp[k]]=[hp[k],hp[p]];k=p}};
+ const pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){hp[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<hp.length&&hp[l][0]<hp[m][0])m=l;if(r<hp.length&&hp[r][0]<hp[m][0])m=r;if(m==k)break;[hp[m],hp[k]]=[hp[k],hp[m]];k=m}}return top};
+ gs[s]=0;push(H(s),s);while(hp.length){const i=pop()[1];if(cl[i])continue;cl[i]=1;if(i==t)break;const x=i%w,y=(i/w)|0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const j=ny*w+nx;if(!grid[j]||cl[j])continue;const c=gs[i]+(dx&&dy?1.414:1);if(c<gs[j]){gs[j]=c;pr[j]=i;push(c+H(j),j)}}}
+ if(pr[t]<0&&s!=t)return null;const out=[];for(let i=t;i!=-1;i=pr[i]){out.push(i);if(i==s)break}return out.reverse()}
+function landPath(g,A,B){for(const grid of[g.e,g.m]){const s=snapCell(g,grid,A.x,A.y),t=snapCell(g,grid,B.x,B.y);if(s<0||t<0)continue;const cells=astar(g,grid,s,t);if(!cells)continue;
+  const P=cells.map(i=>[(i%g.w+.5)*g.cs,((i/g.w|0)+.5)*g.cs]),out=[P[0]];let i=0;while(i<P.length-1){let j=P.length-1;while(j>i+1&&!los(g,grid,P[i][0],P[i][1],P[j][0],P[j][1],0))j--;out.push(P[j]);i=j}
+  if(Math.hypot(out[0][0]-A.x,out[0][1]-A.y)<g.cs*2.5)out.shift();if(out.length&&Math.hypot(out[out.length-1][0]-B.x,out[out.length-1][1]-B.y)<g.cs*2.5)out.pop();return out}return null}
+function bendEdge(e,pts){const a=e.a,b=e.b,A=G.cities[a],B=G.cities[b],ch=[A,...pts.map(p=>({x:p[0],y:p[1]})),B],seg=[];let tot=0;for(let i=1;i<ch.length;i++){const d=Math.hypot(ch[i].x-ch[i-1].x,ch[i].y-ch[i-1].y);seg.push(d);tot+=d}
+ const used=G.co.some(co=>co.ro.some(r=>r.path.some((c,i)=>i&&((c==a&&r.path[i-1]==b)||(c==b&&r.path[i-1]==a))))),sc=used?e.km/tot:1.03,ids=[a];
+ pts.forEach(p=>{ids.push(G.cities.length);G.cities.push({n:'Waypoint',x:p[0],y:p[1],pop:0,w:0,wp:true,g:true})});ids.push(b);const base={el:e.el,lim:e.lim,o:e.o,inc:e.inc};
+ e.a=ids[0];e.b=ids[1];e.km=seg[0]*sc;for(let i=1;i<seg.length;i++)G.edges.push({a:ids[i],b:ids[i+1],km:seg[i]*sc,...base});
+ G.co.forEach(co=>co.ro.forEach(r=>{for(let i=0;i<r.path.length-1;i++){const p1=r.path[i],p2=r.path[i+1];if(!((p1==a&&p2==b)||(p1==b&&p2==a)))continue;const fw=p1==a,add=fw?ids.slice(1,-1):ids.slice(1,-1).reverse(),sg=fw?seg:seg.slice().reverse(),cums=[];let acc=r.cum[i];
+  for(let k=0;k<add.length;k++){acc+=sg[k]*sc;cums.push(acc)}r.path.splice(i+1,0,...add);r.cum.splice(i+1,0,...cums);r.lm.splice(i,0,...add.map(()=>r.lm[i]));r.sp=r.sp.map(x=>x>i?x+add.length:x);i+=add.length}}));G.npc=[]}
+function routeNet(){try{if(!G||G.mode!='ex'||G.rt||!GEO.out.length)return;G.rt=1;const g=landGrid();G.edges.slice().forEach(e=>{if(e.o!=-1)return;const A=G.cities[e.a],B=G.cities[e.b];if(los(g,g.m,A.x,A.y,B.x,B.y,g.cs*2.5))return;const pts=landPath(g,A,B);if(pts&&pts.length)bendEdge(e,pts)});render()}catch(err){console.log&&console.log('routeNet',err)}}
 </script></body></html>
