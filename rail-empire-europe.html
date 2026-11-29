@@ -651,7 +651,7 @@ function addT(rid){const co=C(),r=co.ro.find(x=>x.id==rid),el=$('#at'+rid),v=(el
  place(co,t,r,Math.floor(Math.random()*(r.sp.length-1)));PK[rid]='';render();toast(M(t).n+' added to '+r.nm)}
 svRefresh();
 // ---- version (v1.00 = first release; every update adds 0.01) ----
-const VERSION='1.27';setInterval(()=>document.body.classList.toggle('ing',!!inGame()),400);
+const VERSION='1.28';setInterval(()=>document.body.classList.toggle('ing',!!inGame()),400);
 // ======== v11: verified train photos, menu trains ========
 const BADT=/logo|station|interior|map\b|diagram|plan\b|\bcab\b|depot|signal|tunnel|bridge|building|bahnhof|\bgare\b|stazione|museum|ticket|\bseats?\b|\bsign\b|timetable|drawing|vector|coat of arms|flag|headquarters|office|platform|poster|stamp|\bmodel\b|toy|lego|cartoon|icon|symbol|badge|emblem|plaque|panel|diesel engine|bogie|pantograph|wheel/i;
 const STOPW=new Set(['class','series','emu','dmu','railcar','coaches','coach','the','and','ic','intercity','express','regio','electric','diesel','unit','train','set','double-deck','legacy','railbus']);
@@ -754,7 +754,7 @@ verChk();
 function npcAt(x,y){let f=null;(G.npc||[]).forEach(n=>{const[px,py]=xy(n,n.pos);if(Math.hypot(px-x,py-y)<14/cam.z)f=n});return f}
 function npcTip(n){const from=G.cities[n.path[0]].n,to=G.cities[n.path[n.path.length-1]].n;let nx=to;for(let i=1;i<n.path.length;i++){if(n.cum[i]>n.pos&&!G.cities[n.path[i]].wp){nx=G.cities[n.path[i]].n;break}}
  return `<b>${n.mn||n.k}</b><br>${n.op||'State operator'} (NPC) · ${n.k.replace(' (NPC)','')}<br>${from} → ${to}<br>${Math.round(n.cv||0)} km/h · ${n.sg||'Running'}<br>Next: ${nx}`}
-function setUrl(){const c=prompt('Enter the access code to change the update link:');if(c===null)return;if(String(c).trim()!=='45118845'){sfx('err');return vnote('Wrong code.')}
+function setUrl(){const c=prompt('Enter the access code to change the update link:');if(c===null)return;if(String(c).trim()!=='13795'){sfx('err');return vnote('Wrong code.')}
  const u=prompt('Paste the link (URL) of the latest game file. It must be the direct link to the .html file, for example a GitHub "raw" link. Leave empty to turn update checking off.',UPDATE_URL);if(u===null)return;UPDATE_URL=u.trim();try{localStorage.setItem('re_url',UPDATE_URL)}catch(e){}NEWHTML=null;LATEST=VERSION;verChk();vnote(UPDATE_URL?'Update link saved. Checking for updates...':'Update link removed.')}
 // ======== v1.22: clearer route errors, bigger name box, softer click ========
 let RFX=[];
