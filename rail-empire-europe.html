@@ -61,7 +61,7 @@ input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;vertical-alig
 .chip{display:inline-block;background:#e8eef5;border:1px solid var(--ln);border-radius:12px;padding:1px 9px;margin:2px 0}.chip.bad{background:#fde8e5;border-color:#e6a49b;color:#9b2c1f}
 </style></head><body>
 <div id="menu" class="scr on"><div class="sun"></div><div class="cl"></div><div class="cl" style="top:26%;animation-duration:110s;width:120px"></div><svg viewBox="0 0 1200 300" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:19%;width:100%;height:30%"><path d="M0 300V190L140 90L260 180L400 60L560 200L700 110L860 210L1020 80L1200 190V300Z" fill="#13293a" opacity=".75"/><path d="M0 300V230L180 150L330 230L520 140L720 240L900 160L1200 250V300Z" fill="#1b3a34"/></svg><div class="gr"></div><div class="rl"></div>
-<div class="mc"><small>RAILWAY MANAGEMENT SIMULATOR</small><h1>Rail Empire<br>Europe</h1><p>Pick a country, buy its real rolling stock and build a timetabled network of express, semi-fast and commuter services.</p><div class="row"><button class="p" onclick="playGo()">Play</button><button onclick="tutOpen(0)">How to play</button><button id="cont" onclick="load()">Continue</button><button id="sgb" onclick="sgShow()">Saved games</button></div><div class="ch"><span>46 countries</span><span>Real fleets</span><span>Signalling</span><span>Timetables</span><span>Taxes</span></div></div></div>
+<div class="mc"><small>RAILWAY MANAGEMENT SIMULATOR</small><h1>Rail Empire<br>Europe</h1><p>Pick a country, buy its real rolling stock and build a timetabled network of express, semi-fast and commuter services.</p><div class="row"><button class="p" onclick="playGo()">Play</button><button onclick="tutOpen(0)">How to play</button><button id="cont" onclick="load()">Continue</button><button id="sgb" onclick="sgShow()">Saved games</button><button onclick="$('#lf').click()">Load save file</button></div><div class="ch"><span>46 countries</span><span>Real fleets</span><span>Signalling</span><span>Timetables</span><span>Taxes</span></div></div></div>
 <div id="cty" class="scr"></div>
 <div id="sg" class="scr"></div>
 <div id="stp" class="scr"></div><div id="mm" class="scr"></div>
@@ -69,6 +69,7 @@ input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;vertical-alig
 <div id="hud"><span class="brand">Rail Empire</span><select id="cs" onchange="G.a=+this.value;render()"></select><span class="kp"><small>Balance</small><b id="cashv"></b></span><span class="kp"><small>Profit today</small><b id="dpv"></b></span><span class="kp hm"><small>Taxes paid</small><b id="txv"></b></span><span id="dtv" class="mu"></span>
 <span class="seg"><button onclick="G.sp=0">❚❚</button><button onclick="G.sp=1">1×</button><button onclick="G.sp=2">4×</button><button onclick="G.sp=3">15×</button></span><span class="seg"><button onclick="zoomBy(1.3)">+</button><button onclick="zoomBy(1/1.3)">−</button><button onclick="fit()">Fit</button></span><button onclick="togglePn()">☰</button><button onclick="toggleMute()" id="mb" title="Sound on/off">🔊</button><button onclick="tutOpen()">?</button><button onclick="save()">Save</button><button onclick="autosave();G=null;show('menu');svRefresh()">Menu</button></div>
 <div id="tb"></div><div id="pn"><div id="ti"></div><div id="tc"></div></div><div id="lg"><i style="background:#1f6fb5"></i>Electrified<br><i style="background:#6b5b4b"></i>Non-electrified<br><i style="background:#c0392b"></i>High-speed</div><div id="ts"></div></div>
+<input type="file" id="lf" accept=".json,application/json" style="display:none" onchange="loadFile(this)">
 <div id="ver"></div>
 <div id="tut"></div>
 <div id="md" onclick="if(event.target==this)closeM()"><div class="mdc" id="mdc"></div></div>
@@ -651,7 +652,7 @@ function addT(rid){const co=C(),r=co.ro.find(x=>x.id==rid),el=$('#at'+rid),v=(el
  place(co,t,r,Math.floor(Math.random()*(r.sp.length-1)));PK[rid]='';render();toast(M(t).n+' added to '+r.nm)}
 svRefresh();
 // ---- version (v1.00 = first release; every update adds 0.01) ----
-const VERSION='1.28';setInterval(()=>document.body.classList.toggle('ing',!!inGame()),400);
+const VERSION='1.32';setInterval(()=>document.body.classList.toggle('ing',!!inGame()),400);
 // ======== v11: verified train photos, menu trains ========
 const BADT=/logo|station|interior|map\b|diagram|plan\b|\bcab\b|depot|signal|tunnel|bridge|building|bahnhof|\bgare\b|stazione|museum|ticket|\bseats?\b|\bsign\b|timetable|drawing|vector|coat of arms|flag|headquarters|office|platform|poster|stamp|\bmodel\b|toy|lego|cartoon|icon|symbol|badge|emblem|plaque|panel|diesel engine|bogie|pantograph|wheel/i;
 const STOPW=new Set(['class','series','emu','dmu','railcar','coaches','coach','the','and','ic','intercity','express','regio','electric','diesel','unit','train','set','double-deck','legacy','railbus']);
@@ -784,4 +785,34 @@ function bendEdge(e,pts){const a=e.a,b=e.b,A=G.cities[a],B=G.cities[b],ch=[A,...
  G.co.forEach(co=>co.ro.forEach(r=>{for(let i=0;i<r.path.length-1;i++){const p1=r.path[i],p2=r.path[i+1];if(!((p1==a&&p2==b)||(p1==b&&p2==a)))continue;const fw=p1==a,add=fw?ids.slice(1,-1):ids.slice(1,-1).reverse(),sg=fw?seg:seg.slice().reverse(),cums=[];let acc=r.cum[i];
   for(let k=0;k<add.length;k++){acc+=sg[k]*sc;cums.push(acc)}r.path.splice(i+1,0,...add);r.cum.splice(i+1,0,...cums);r.lm.splice(i,0,...add.map(()=>r.lm[i]));r.sp=r.sp.map(x=>x>i?x+add.length:x);i+=add.length}}));G.npc=[]}
 function routeNet(){try{if(!G||G.mode!='ex'||G.rt||!GEO.out.length)return;G.rt=1;const g=landGrid();G.edges.slice().forEach(e=>{if(e.o!=-1)return;const A=G.cities[e.a],B=G.cities[e.b];if(los(g,g.m,A.x,A.y,B.x,B.y,g.cs*2.5))return;const pts=landPath(g,A,B);if(pts&&pts.length)bendEdge(e,pts)});render()}catch(err){console.log&&console.log('routeNet',err)}}
+// ======== v1.31: save dialog, download/upload save files, durable storage ========
+var SV={},IDBX=null;
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('railempire',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}})}
+function idbPut(rec){if(!IDBX)return;try{IDBX.transaction('saves','readwrite').objectStore('saves').put(rec)}catch(e){}}
+function idbDel(id){if(!IDBX)return;try{IDBX.transaction('saves','readwrite').objectStore('saves').delete(id)}catch(e){}}
+function lsWrite(){try{const o={};Object.values(SV).forEach(r=>o[r.id]=r);localStorage.setItem('railempire_slots',JSON.stringify(o));return true}catch(e){return false}}
+async function initSaves(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ IDBX=await idbOpen();const a={};
+ try{Object.assign(a,JSON.parse(localStorage.getItem('railempire_slots')||'{}'))}catch(e){}
+ try{const raw=localStorage.getItem('railempire');if(raw&&!Object.keys(a).length){const p=JSON.parse(raw),g=p.G,co=g.co[0];g.sid=g.sid||'legacy';a[g.sid]={id:g.sid,name:co.n+' – '+g.c,co:co.n,c:g.c,day:Math.floor(g.t/1440)+1,bal:co.cash,ts:Date.now(),d:raw}}}catch(e){}
+ if(IDBX)await new Promise(res=>{try{const q=IDBX.transaction('saves').objectStore('saves').getAll();q.onsuccess=()=>{q.result.forEach(r=>a[r.id]=r);res()};q.onerror=()=>res()}catch(e){res()}});
+ Object.assign(SV,a);if(IDBX)Object.values(SV).forEach(idbPut);svRefresh()}
+function migrate(){return SV}
+function storeNote(){return IDBX?'Saves are kept inside this browser. Clearing browser data or playing in a private window removes them, so download a file as a backup.':'This browser is not keeping saves for this page (private mode or blocked storage). Use Download file to keep your game.'}
+function mkRec(name){if(!G)return null;G.sid=G.sid||('s'+Date.now());if(name)G.sname=name;const co=G.co[0];return{id:G.sid,name:G.sname||co.n+' – '+G.c,co:co.n,c:G.c,day:Math.floor(G.t/1440)+1,bal:co.cash,ts:Date.now(),d:JSON.stringify({G,uid})}}
+function keep(rec){SV[rec.id]=rec;if(IDBX)idbPut(rec);else lsWrite();svRefresh()}
+function saveSlot(quiet,name){const r=mkRec(name);if(!r)return null;keep(r);return r}
+function dlSave(rec){try{const safe=(rec.name||'save').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'save',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({rail:'rail-empire-save',v:VERSION,name:rec.name,d:rec.d})],{type:'application/json'}));a.download=safe+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){vnote('Could not create the file.')}}
+function save(){if(!G)return;const def=G.sname||(C().n+' – '+G.c+' – Day '+(Math.floor(G.t/1440)+1));
+ $('#mdc').innerHTML=`<div style="padding:22px 26px"><h2 style="margin:0 0 6px">Save game</h2><p class="mu">Give your save a name, then choose where to keep it.</p><input id="svn" value="${xa(def)}" style="width:100%;font-size:17px;padding:12px 14px;border:2px solid var(--ac);border-radius:10px"><div class="row" style="margin-top:14px"><button class="p" onclick="svGo(1,0)">Save in game</button><button onclick="svGo(0,1)">Download file</button><button onclick="svGo(1,1)">Both</button><button onclick="closeM()">Cancel</button></div><p class="mu" style="margin:8px 0 0">${storeNote()}</p></div>`;$('#md').classList.add('on');setTimeout(()=>{const e=$('#svn');e&&e.select&&e.select()},100)}
+function svGo(mem,file){const n=(($('#svn').value)||'').trim()||'Rail Empire save',r=mkRec(n);closeM();if(mem)keep(r);if(file)dlSave(r);toast((mem&&file?'Saved in game and downloaded':mem?'Saved in game':'Save file downloaded')+': '+n);sfx('ok')}
+function loadFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result),d=o.d||JSON.stringify(o.G?{G:o.G,uid:o.uid}:o),p=JSON.parse(d);if(!p.G||!p.G.co)throw 0;const id='s'+Date.now(),co=p.G.co[0],rec={id,name:o.name||f.name.replace(/\.json$/i,''),co:co.n,c:p.G.c,day:Math.floor(p.G.t/1440)+1,bal:co.cash,ts:Date.now(),d};keep(rec);inp.value='';loadSlot(id)}catch(e){vnote('That file is not a valid Rail Empire save.')}};rd.readAsText(f)}
+function delSlot(id){if(!confirm('Delete this saved game?'))return;delete SV[id];idbDel(id);if(!IDBX)lsWrite();sgShow();svRefresh()}
+function sgShow(){const a=Object.values(SV).sort((x,y)=>y.ts-x.ts);
+ $('#sg').innerHTML=`<h2>Saved games</h2><div class="row"><button onclick="$('#lf').click()">Load a save file…</button></div>${a.length?a.map(s=>`<div class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff"><div style="flex:1;min-width:180px"><b>${xa(s.name)}</b><br><span class="mu">${xa(s.co||'')} · ${s.c} · day ${s.day} · balance ${money(s.bal)}<br>${new Date(s.ts).toLocaleString()}</span></div><button class="p" onclick="loadSlot('${s.id}')">Load</button><button onclick="dlSave(SV['${s.id}'])">Download</button><button onclick="delSlot('${s.id}')">Delete</button></div>`).join(''):'<p class="mu">No saved games yet. Press Save in the top bar while playing, or load a save file.</p>'}<p class="mu">${storeNote()}</p><div class="row"><button onclick="show('menu')">Back</button></div>`;show('sg')}
+function svRefresh(){const n=Object.keys(SV||{}).length,c=$('#cont'),b=$('#sgb');if(c)c.style.display=n?'':'none';if(b)b.textContent=n?'Saved games ('+n+')':'Saved games';svList()}
+function svList(){const el=$('#sv');if(!el)return;const a=Object.values(SV||{}).sort((x,y)=>y.ts-x.ts);if(!a.length){el.innerHTML='';return}const s=a[0];
+ el.innerHTML=`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>Latest save</b><br><span class="mu">${xa(s.name)} · ${s.c} · day ${s.day} · balance ${money(s.bal)}</span></div><button class="p" onclick="loadSlot('${s.id}')">Load</button><button onclick="sgShow()">All saves (${a.length})</button></div>`}
+setInterval(()=>{if(G&&G.sid&&G.sp)saveSlot(true)},45000);
+initSaves();
 </script></body></html>
